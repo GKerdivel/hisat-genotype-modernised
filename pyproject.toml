@@ -1,0 +1,55 @@
+[build-system]
+requires = [
+    "setuptools>=68",
+    "wheel",
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hisat-genotype"
+version = "1.3.3"
+description = "HISAT-genotype: graph-based typing of human genes"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0-or-later" }
+authors = [
+    { name = "Daehwan Kim Lab" },
+]
+keywords = [
+    "bioinformatics",
+    "genotyping",
+    "HLA",
+    "HISAT2",
+]
+
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+dependencies = []
+
+[project.scripts]
+hisatgenotype = "hisatgenotype_modules.cli:main"
+hisatgenotype-toolkit = "hisatgenotype_modules.toolkit_cli:main"
+
+[tool.setuptools]
+packages = [
+    "hisatgenotype_modules",
+    "hisatgenotype_tools",
+]
+
+[tool.setuptools.package-data]
+hisatgenotype_modules = [
+    "*.json",
+    "data/*.json",
+]

@@ -4,8 +4,8 @@ import sys, os, subprocess, re
 import itertools
 from multiprocessing import Pool
 from argparse import ArgumentParser
-import hisatgenotype_typing_common as typing_common
-import hisatgenotype_args as arguments
+from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
+from hisatgenotype_modules import hisatgenotype_args as arguments
 
 
 """ WORK IN PROGRESS

@@ -25,9 +25,9 @@ import subprocess
 import re
 import random
 from argparse import ArgumentParser, FileType
-from hisatgenotype_typing_core import genotyping_locus
-import hisatgenotype_args as arguments
-import hisatgenotype_typing_core as typing_core
+from hisatgenotype_modules.hisatgenotype_typing_core import genotyping_locus
+from hisatgenotype_modules import hisatgenotype_args as arguments
+from hisatgenotype_modules import hisatgenotype_typing_core as typing_core
 
 # --------------------------------------------------------------------------- #
 # This is the Wrapper script that runs the core code found in                 #

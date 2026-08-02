@@ -23,19 +23,14 @@ import sys
 import math
 import random
 import json
+from ._settings import SANITY_CHECK
 import os
 from datetime import datetime, date, time
 from collections import deque
 from copy import deepcopy
-import hisatgenotype_validation_check as validation_check
+from . import hisatgenotype_validation_check as validation_check
 
 """ Flag to turn on file debugging to run sanity checks """
-setting_file = '/'.join(os.path.realpath(__file__).split('/')[:-2])\
-                    + "/devel/settings.json"
-with open(setting_file, "r") as ifi:
-    settings = json.load(ifi)
-
-SANITY_CHECK = settings["sanity_check"]
 
 # --------------------------------------------------------------------------- #
 # Basic Functions that are used in main classes to build de Bruijn graph      #

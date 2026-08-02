@@ -24,8 +24,8 @@ import os
 import subprocess
 import re
 from argparse import ArgumentParser, FileType
-from hisatgenotype_typing_process import extract_reads
-import hisatgenotype_args as arguments
+from hisatgenotype_modules.hisatgenotype_typing_process import extract_reads
+from hisatgenotype_modules import hisatgenotype_args as arguments
 
 # --------------------------------------------------------------------------- #
 # This is the Wrapper script that runs the processing code found in           #

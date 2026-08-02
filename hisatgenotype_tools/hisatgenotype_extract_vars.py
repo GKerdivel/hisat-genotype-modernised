@@ -25,9 +25,9 @@ import subprocess
 import re
 import multiprocessing
 from argparse import ArgumentParser, FileType
-from hisatgenotype_typing_process import extract_vars
-import hisatgenotype_typing_common as typing_common
-import hisatgenotype_args as arguments
+from hisatgenotype_modules.hisatgenotype_typing_process import extract_vars
+from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
+from hisatgenotype_modules import hisatgenotype_args as arguments
 
 def init(l):
     global lock

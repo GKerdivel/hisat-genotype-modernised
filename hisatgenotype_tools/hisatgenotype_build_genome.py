@@ -26,8 +26,8 @@ import re
 import shutil
 import inspect
 from argparse import ArgumentParser, FileType
-import hisatgenotype_typing_common as typing_common
-import hisatgenotype_args as arguments
+from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
+from hisatgenotype_modules import hisatgenotype_args as arguments
 
 # --------------------------------------------------------------------------- #
 #  General Functions                                                          #

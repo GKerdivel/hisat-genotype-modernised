@@ -26,7 +26,7 @@ import re
 import inspect
 import operator
 from argparse import ArgumentParser, FileType
-import hisatgenotype_args as arguments
+from hisatgenotype_modules import hisatgenotype_args as arguments
 
 # sequences for DNA fingerprinting loci are available at 
 # http://www.cstl.nist.gov/biotech/strbase/seq_ref.htm

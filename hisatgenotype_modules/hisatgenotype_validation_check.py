@@ -20,7 +20,7 @@
 # --------------------------------------------------------------------------- #
 
 import sys
-import hisatgenotype_typing_common as typing_common
+from . import hisatgenotype_typing_common as typing_common
 
 # --------------------------------------------------------------------------- #
 # Sorting Unit tests                                                          #

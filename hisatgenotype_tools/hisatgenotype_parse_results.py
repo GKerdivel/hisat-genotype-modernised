@@ -23,8 +23,8 @@ import os
 import sys
 import glob
 from argparse import ArgumentParser
-import hisatgenotype_typing_common as typing_common
-import hisatgenotype_args as hg_args
+from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
+from hisatgenotype_modules import hisatgenotype_args as hg_args
 
 
 # --------------------------------------------------------------------------- #

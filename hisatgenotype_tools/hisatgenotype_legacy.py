@@ -28,7 +28,7 @@ import inspect, random
 import math
 from datetime import datetime, date, time
 from argparse import ArgumentParser, FileType
-import hisatgenotype_typing_common as typing_common
+from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
 
 
 # --------------------------------------------------------------------------- #

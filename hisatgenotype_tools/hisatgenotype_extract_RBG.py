@@ -27,8 +27,8 @@ import urllib2
 import xml.etree.ElementTree as etree
 from multiprocessing import Pool
 from argparse import ArgumentParser, FileType
-import hisatgenotype_typing_common as typing_common
-import hisatgenotype_args as arguments
+from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
+from hisatgenotype_modules import hisatgenotype_args as arguments
 
 # --------------------------------------------------------------------------- #
 # Download RBC data from website                                              #
