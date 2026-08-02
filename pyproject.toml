@@ -52,4 +52,5 @@ packages = [
 hisatgenotype_modules = [
     "*.json",
     "data/*.json",
+    "data/VERSION",
 ]
