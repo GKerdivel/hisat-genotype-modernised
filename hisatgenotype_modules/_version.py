@@ -1,42 +1,52 @@
-"""Runtime version information for HISAT-genotype."""
+"""Runtime version metadata distributed with HISAT-genotype."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 
-_VERSION_FILE = (
+_DATA_DIRECTORY = (
     Path(__file__).resolve().parent
     / "data"
-    / "VERSION"
 )
 
 
-def load_legacy_runtime_version() -> str:
-    """Load the historical runtime version shipped with the package."""
+def _load_packaged_version(
+    filename: str,
+    component: str,
+) -> str:
+    """Load packaged version text while preserving its contents."""
+
+    path = _DATA_DIRECTORY / filename
 
     try:
-        value = _VERSION_FILE.read_text(
-            encoding="utf-8",
-        ).strip()
+        value = path.read_text(encoding="utf-8")
     except FileNotFoundError as exc:
         raise RuntimeError(
-            "The packaged HISAT-genotype VERSION file "
-            f"is missing: {_VERSION_FILE}"
+            f"The packaged {component} version file is missing: "
+            f"{path}"
         ) from exc
     except OSError as exc:
         raise RuntimeError(
-            "The packaged HISAT-genotype VERSION file "
-            f"cannot be read: {_VERSION_FILE}"
+            f"The packaged {component} version file cannot be read: "
+            f"{path}"
         ) from exc
 
-    if not value:
+    if not value.strip():
         raise RuntimeError(
-            "The packaged HISAT-genotype VERSION file "
-            f"is empty: {_VERSION_FILE}"
+            f"The packaged {component} version file is empty: "
+            f"{path}"
         )
 
     return value
 
 
-LEGACY_RUNTIME_VERSION = load_legacy_runtime_version()
+LEGACY_RUNTIME_VERSION = _load_packaged_version(
+    filename="VERSION",
+    component="HISAT-genotype",
+)
+
+HISAT2_RUNTIME_VERSION = _load_packaged_version(
+    filename="HISAT2_VERSION",
+    component="HISAT2",
+)

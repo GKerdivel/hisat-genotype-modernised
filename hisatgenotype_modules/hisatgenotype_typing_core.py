@@ -28,7 +28,10 @@ import math
 import multiprocessing
 import json
 from ._settings import SANITY_CHECK
-from ._version import LEGACY_RUNTIME_VERSION
+from ._version import (
+    HISAT2_RUNTIME_VERSION,
+    LEGACY_RUNTIME_VERSION,
+)
 from datetime import datetime, date, time
 from copy import deepcopy
 from . import hisatgenotype_typing_common as typing_common
@@ -305,7 +308,7 @@ def typing(simulation,
     # Add version and command info to all report files
     version_dir = '/'.join(os.path.dirname(__file__).split('/')[:-1])
     hg_version = LEGACY_RUNTIME_VERSION
-    h2_version  = open(version_dir + '/hisat2/VERSION', 'r').read()
+    h2_version = HISAT2_RUNTIME_VERSION
     cmd_call    = ' '.join(sys.argv)
 
     for f_ in msg_out:
