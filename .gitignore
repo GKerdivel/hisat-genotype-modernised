@@ -28,3 +28,9 @@ hisat2_test/genome*
 hisat2_test/2*
 hisat2_test/snp142*
 hisat2_test/testset*
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
