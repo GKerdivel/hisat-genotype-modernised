@@ -17,4 +17,7 @@ cd /
 
 env -u PYTHONPATH \
   "$TEST_PYTHON" \
-  "$SOURCE_ROOT/tests/unit/test_runtime_contract.py"
+  -m unittest discover \
+  -s "$SOURCE_ROOT/tests/unit" \
+  -p 'test_*.py' \
+  -v
