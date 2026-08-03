@@ -1,0 +1,76 @@
+{
+  "classification_confidence_counts": {
+    "high": 584,
+    "low": 446,
+    "medium": 417
+  },
+  "combined_family_counts": {
+    "alignment_and_indexing": 228,
+    "alignment_processing": 19,
+    "archive_or_compression": 86,
+    "filesystem_operation": 103,
+    "hisatgenotype_runtime": 7,
+    "network_or_source_acquisition": 180,
+    "shell_pipeline_or_redirection": 143,
+    "software_build": 3,
+    "text_processing": 375,
+    "unknown": 303
+  },
+  "combined_impact_counts": {
+    "build_or_installation": 3,
+    "database_content_or_provenance": 180,
+    "input_or_database_materialization": 86,
+    "operational_filesystem_state": 97,
+    "runtime_data_flow": 6,
+    "scientific_result_possible": 254,
+    "support_data_transformation": 518,
+    "unknown": 303
+  },
+  "combined_priority_counts": {
+    "P0": 57,
+    "P1": 725,
+    "P2": 394,
+    "P3": 271
+  },
+  "combined_record_count": 1447,
+  "combined_scope_counts": {
+    "auxiliary_or_example": 74,
+    "core_runtime": 39,
+    "repository_support": 1299,
+    "runtime_tool": 35
+  },
+  "manual_review_count": 782,
+  "migration_strategy_counts": {
+    "checked_build_argv_runner": 3,
+    "checked_scientific_argv_runner": 30,
+    "download_service_or_checked_git": 180,
+    "explicit_scientific_pipeline": 224,
+    "explicit_subprocess_pipeline": 143,
+    "inspect_builder_then_checked_runner": 74,
+    "pathlib_or_shutil": 103,
+    "python_processing_or_checked_argv": 180,
+    "python_processing_or_explicit_pipeline": 195,
+    "shell_script_manual_review": 229,
+    "stdlib_archive_or_checked_argv": 86
+  },
+  "phase": "6.2-external-command-classification",
+  "python_priority_counts": {
+    "P0": 55,
+    "P1": 106
+  },
+  "python_record_count": 161,
+  "scientific_gate_counts": {
+    "unit": 921,
+    "unit+database_fixture+hla_reference": 266,
+    "unit+hla_reference": 6,
+    "unit+hla_reference+thread_matrix": 254
+  },
+  "shell_priority_counts": {
+    "P0": 2,
+    "P1": 619,
+    "P2": 394,
+    "P3": 271
+  },
+  "shell_record_count": 1286,
+  "unknown_family_count": 303
+}
