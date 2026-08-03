@@ -1,0 +1,47 @@
+{
+  "include_tests": false,
+  "phase": "6.1-external-command-inventory",
+  "python_api_counts": {
+    "os.system": 61,
+    "subprocess.Popen": 90,
+    "subprocess.call": 8,
+    "subprocess.check_output": 2
+  },
+  "python_call_count": 161,
+  "python_check_mode_counts": {
+    "manual": 90,
+    "no": 69,
+    "yes": 2
+  },
+  "python_command_kind_counts": {
+    "concatenated": 22,
+    "generated": 1,
+    "literal_argv": 12,
+    "literal_string": 20,
+    "variable": 106
+  },
+  "python_files_scanned": 63,
+  "python_migration_bucket_counts": {
+    "argv_runner_candidate": 98,
+    "explicit_pipeline_or_shell": 14,
+    "filesystem_api_candidate": 10,
+    "manual_review": 39
+  },
+  "python_risk_counts": {
+    "high": 71,
+    "medium": 90
+  },
+  "python_shell_mode_counts": {
+    "no": 98,
+    "yes": 63
+  },
+  "shell_command_count": 1286,
+  "shell_files_scanned": 53,
+  "shell_risk_counts": {
+    "high": 43,
+    "low": 571,
+    "medium": 672
+  },
+  "source_root": "/mnt/c/Users/gwker/OneDrive/Documents/Projets/hisat/hisat-genotype-modernisation/modern/source-install",
+  "syntax_error_count": 8
+}

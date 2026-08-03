@@ -1,0 +1,162 @@
+file	line	api	command_kind	command_preview	literal_command	shell	check	timeout	cwd	environment	capture	result_usage	risk	migration_bucket
+etc/extract_Omixon_HLA.py	57	subprocess.Popen	variable	view_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/hisatgenotype_HLA_genotyping_PGs.py	119	subprocess.Popen	variable	test_hla_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/hisatgenotype_hla_cyp.py	111	subprocess.Popen	variable	aligner_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/hisatgenotype_hla_cyp.py	119	subprocess.Popen	variable	sambam_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/hisatgenotype_hla_cyp.py	129	subprocess.Popen	variable	bamsort_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/hisatgenotype_hla_cyp.py	136	subprocess.Popen	variable	bamindex_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/hisatgenotype_hla_cyp.py	140	os.system	literal_string	"""rm hla_input_unsorted.bam"""	rm hla_input_unsorted.bam	yes	no	no	no	no	no	discarded	high	filesystem_api_candidate
+etc/hisatgenotype_hla_cyp.py	142	os.system	literal_string	"""mv hla_input_unsorted.bam hla_input.bam"""	mv hla_input_unsorted.bam hla_input.bam	yes	no	no	no	no	no	discarded	high	filesystem_api_candidate
+etc/hisatgenotype_hla_cyp.py	386	os.system	concatenated	"""samtools index %s"" % alignment_fname"		yes	no	no	no	no	no	discarded	high	manual_review
+etc/hisatgenotype_hla_cyp.py	398	subprocess.Popen	variable	alignview_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/hisatgenotype_hla_cyp.py	403	subprocess.Popen	variable	sort_read_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/hisatgenotype_hla_cyp.py	408	subprocess.Popen	variable	alignview_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/hisatgenotype_hla_cyp.py	1058	os.system	literal_string	"""git clone https://github.com/jrob119/IMGTHLA.git"""	git clone https://github.com/jrob119/IMGTHLA.git	yes	no	no	no	no	no	discarded	high	manual_review
+etc/hisatgenotype_hla_cyp.py	1079	os.system	literal_string	"""wget ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat2/data/grch38.tar.gz; tar xvzf grch38.tar.gz; rm grch38.tar.gz"""	wget ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat2/data/grch38.tar.gz; tar xvzf grch38.tar.gz; rm grch38.tar.gz	yes	no	no	no	no	no	discarded	high	explicit_pipeline_or_shell
+etc/hisatgenotype_hla_cyp.py	1081	os.system	concatenated	"""%s grch38/genome > genome.fa"" % hisat2_inspect"		yes	no	no	no	no	no	discarded	high	explicit_pipeline_or_shell
+etc/hisatgenotype_hla_cyp.py	1082	os.system	literal_string	"""samtools faidx genome.fa"""	samtools faidx genome.fa	yes	no	no	no	no	no	discarded	high	manual_review
+etc/hisatgenotype_hla_cyp.py	1108	os.system	concatenated	"""rm %s*"" % base_fname"		yes	no	no	no	no	no	discarded	high	manual_review
+etc/hisatgenotype_hla_cyp.py	1165	subprocess.Popen	variable	extract_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/hisatgenotype_hla_cyp.py	1186	subprocess.Popen	variable	build_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/hisatgenotype_hla_cyp.py	1200	subprocess.Popen	variable	build_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/hisatgenotype_hla_cyp.py	1215	subprocess.Popen	variable	build_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/hisatgenotype_hla_cyp.py	1254	subprocess.Popen	variable	extract_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/hisatgenotype_hla_cyp.py	1565	subprocess.Popen	variable	extract_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/integraton_test.py	36	subprocess.Popen	variable	script		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+etc/integraton_test.py	79	subprocess.Popen	variable	script		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/build_indexes.py	51	os.system	variable	cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/generate_reads.py	77	os.system	variable	cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/generate_reads.py	84	os.system	variable	shuffle_reads_cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/get_data.py	25	os.system	variable	wget_cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/get_data.py	46	os.system	variable	cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/get_data.py	87	os.system	variable	cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/get_programs.py	116	os.system	variable	cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/get_programs.py	123	os.system	concatenated	"""ln -s ../../../%s %s"" % (file, file)"		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/real/calculate_read_cost.py	640	os.system	variable	command		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/real/calculate_read_cost.py	643	os.system	variable	command		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/real/calculate_read_cost.py	646	os.system	variable	command		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/real/calculate_read_cost.py	907	subprocess.Popen	variable	sql_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/real/calculate_read_cost.py	1107	subprocess.Popen	variable	cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/real/calculate_read_cost.py	1113	subprocess.Popen	variable	cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/real/calculate_read_cost.py	1119	subprocess.Popen	variable	cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/real/calculate_read_cost.py	1127	subprocess.Popen	variable	cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/real/calculate_read_cost.py	1132	subprocess.Popen	variable	cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/real/calculate_read_cost.py	1138	subprocess.Popen	variable	cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/real/calculate_read_cost.py	1418	os.system	concatenated	"""rm -rf %s"" % aligner_dir"		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/real/calculate_read_cost.py	1431	os.system	literal_string	"""gzip -cd ../1.fq.gz | head -400 > ../one.fq"""	gzip -cd ../1.fq.gz | head -400 > ../one.fq	yes	no	no	no	no	no	discarded	high	explicit_pipeline_or_shell
+hisat2/evaluation/real/calculate_read_cost.py	1432	os.system	literal_string	"""gzip -cd ../2.fq.gz | head -400 > ../two.fq"""	gzip -cd ../2.fq.gz | head -400 > ../two.fq	yes	no	no	no	no	no	discarded	high	explicit_pipeline_or_shell
+hisat2/evaluation/real/calculate_read_cost.py	1434	os.system	literal_string	"""head -400 ../1.fq > ../one.fq"""	head -400 ../1.fq > ../one.fq	yes	no	no	no	no	no	discarded	high	explicit_pipeline_or_shell
+hisat2/evaluation/real/calculate_read_cost.py	1435	os.system	literal_string	"""head -400 ../2.fq > ../two.fq"""	head -400 ../2.fq > ../two.fq	yes	no	no	no	no	no	discarded	high	explicit_pipeline_or_shell
+hisat2/evaluation/real/calculate_read_cost.py	1446	subprocess.Popen	variable	dummy_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/real/calculate_read_cost.py	1448	subprocess.Popen	variable	dummy_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/real/calculate_read_cost.py	1463	os.system	variable	sweep_read_cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/real/calculate_read_cost.py	1475	subprocess.Popen	variable	aligner_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/real/calculate_read_cost.py	1477	subprocess.Popen	variable	aligner_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/real/calculate_read_cost.py	1492	os.system	literal_string	"""cat metrics.out"""	cat metrics.out	yes	no	no	no	no	no	discarded	high	filesystem_api_candidate
+hisat2/evaluation/real/calculate_read_cost.py	1497	os.system	concatenated	"""mv Aligned.out.sam %s"" % out_fname"		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/real/calculate_read_cost.py	1503	subprocess.Popen	variable	aligner_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/real/calculate_read_cost.py	1514	os.system	literal_string	"""awk 'BEGIN {OFS=\""\t\""; strChar[0]=\"".\""; strChar[1]=\""+\""; strChar[2]=\""-\"";} {if($5>0){print $1,$2,$3,strChar[$4]}}' SJ.out.tab > SJ.out.tab.Pass1.sjdb"""	"awk 'BEGIN {OFS="" ""; strChar[0]="".""; strChar[1]=""+""; strChar[2]=""-"";} {if($5>0){print $1,$2,$3,strChar[$4]}}' SJ.out.tab > SJ.out.tab.Pass1.sjdb"	yes	no	no	no	no	no	discarded	high	explicit_pipeline_or_shell
+hisat2/evaluation/real/calculate_read_cost.py	1521	os.system	variable	star_index_cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/real/calculate_read_cost.py	1524	subprocess.Popen	variable	dummy_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/real/calculate_read_cost.py	1532	subprocess.Popen	variable	aligner_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/real/calculate_read_cost.py	1541	os.system	concatenated	"""mv Aligned.out.sam %s"" % out_fname"		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/real/calculate_read_cost.py	1543	os.system	concatenated	"""samtools sort -n tophat_out/accepted_hits.bam accepted_hits; samtools view -h accepted_hits.bam > %s"" % out_fname"		yes	no	no	no	no	no	discarded	high	explicit_pipeline_or_shell
+hisat2/evaluation/real/calculate_read_cost.py	1549	os.system	concatenated	"""echo %s %s %f >> runtime"" % (str(datetime.now()), aligner, duration)"		yes	no	no	no	no	no	discarded	high	explicit_pipeline_or_shell
+hisat2/evaluation/real/calculate_read_cost.py	1552	os.system	concatenated	"""tar cvzf %s.tar.gz %s &> /dev/null"" % (out_fname, out_fname)"		yes	no	no	no	no	no	discarded	high	explicit_pipeline_or_shell
+hisat2/evaluation/real/calculate_read_cost.py	1571	subprocess.check_output	concatenated	"""gzip -cd ../%s | wc -l"" % type_read1_fname"		yes	yes	no	no	no	no	assigned	high	explicit_pipeline_or_shell
+hisat2/evaluation/real/calculate_read_cost.py	1573	subprocess.check_output	concatenated	"""wc -l ../%s"" % type_read1_fname"		yes	yes	no	no	no	no	assigned	high	manual_review
+hisat2/evaluation/real/init.py	78	os.system	variable	ln_cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/real/init.py	81	os.system	variable	ln_cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/real/init.py	85	os.system	variable	cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/real/init.py	89	os.system	variable	cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/real/init.py	91	os.system	literal_string	"""ln -s ../../calculate_read_cost.py ."""	ln -s ../../calculate_read_cost.py .	yes	no	no	no	no	no	discarded	high	filesystem_api_candidate
+hisat2/evaluation/simulation/init.py	330	os.system	concatenated	"""ln -s ../%s%s/* ."" % (read_dir_base, read_dir)"		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/evaluation/simulation/init.py	331	os.system	literal_string	"""ln -s sim_1.fa 1.fa"""	ln -s sim_1.fa 1.fa	yes	no	no	no	no	no	discarded	high	filesystem_api_candidate
+hisat2/evaluation/simulation/init.py	332	os.system	literal_string	"""ln -s sim_2.fa 2.fa"""	ln -s sim_2.fa 2.fa	yes	no	no	no	no	no	discarded	high	filesystem_api_candidate
+hisat2/evaluation/simulation/init.py	337	os.system	literal_string	"""ln -s ../calculate_read_cost.py ."""	ln -s ../calculate_read_cost.py .	yes	no	no	no	no	no	discarded	high	filesystem_api_candidate
+hisat2/evaluation/tests/one_snp_test/evaluate_one_snp_reads.py	44	subprocess.Popen	variable	cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/tests/one_snp_test/evaluate_one_snp_reads.py	51	subprocess.Popen	variable	cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/tests/one_snp_test/evaluate_one_snp_reads.py	56	subprocess.Popen	variable	cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/tests/one_snp_test/evaluate_one_snp_reads.py	175	subprocess.Popen	variable	aligner_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/evaluation/tests/one_snp_test/evaluate_one_snp_reads.py	177	subprocess.Popen	variable	aligner_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/hisat2_extract_snps_haplotypes_UCSC.py	355	subprocess.Popen	variable	snp_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/hisat2_extract_snps_haplotypes_VCF.py	467	subprocess.Popen	variable	vcf_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/hisat2_extract_snps_haplotypes_VCF.py	581	os.system	concatenated	"""samtools faidx genome.fa %s > %s_backbone.fa"" % (chr, base_fname)"		yes	no	no	no	no	no	discarded	high	explicit_pipeline_or_shell
+hisat2/hisat2_extract_snps_haplotypes_VCF.py	584	os.system	concatenated	"""samtools faidx genome.fa %s >> %s_backbone.fa"" % (chr, base_fname)"		yes	no	no	no	no	no	discarded	high	explicit_pipeline_or_shell
+hisat2/hisat2_extract_snps_haplotypes_VCF.py	587	os.system	concatenated	"""cp genome.fa %s_backbone.fa"" % base_fname"		yes	no	no	no	no	no	discarded	high	manual_review
+hisat2/hisat2_extract_snps_haplotypes_VCF.py	608	subprocess.Popen	variable	vcf_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisat2/hisat2_extract_snps_haplotypes_VCF.py	888	subprocess.Popen	variable	vcf_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/_legacy_cli.py	148	subprocess.call	variable	bamindex_cmd		no	no	no	no	no	no	assigned	high	argv_runner_candidate
+hisatgenotype_modules/_legacy_cli.py	174	subprocess.Popen	literal_argv	"[""gzip""]"	gzip	no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/_legacy_cli.py	179	subprocess.Popen	literal_argv	"[""gzip""]"	gzip	no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/_legacy_cli.py	184	subprocess.Popen	literal_argv	"[""gzip""]"	gzip	no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/_legacy_cli.py	205	subprocess.Popen	variable	bamview_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/_legacy_cli.py	210	subprocess.Popen	variable	sort_read_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_common.py	506	os.system	variable	cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisatgenotype_modules/hisatgenotype_typing_common.py	517	os.system	variable	cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisatgenotype_modules/hisatgenotype_typing_common.py	523	os.system	literal_string	"""git clone https://github.com/DaehwanKimLab/hisatgenotype_db.git"""	git clone https://github.com/DaehwanKimLab/hisatgenotype_db.git	yes	no	no	no	no	no	discarded	high	manual_review
+hisatgenotype_modules/hisatgenotype_typing_common.py	524	os.system	concatenated	"""mv hisatgenotype_db %s"" % destination"		yes	no	no	no	no	no	discarded	high	manual_review
+hisatgenotype_modules/hisatgenotype_typing_common.py	596	subprocess.Popen	variable	build_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_common.py	614	subprocess.Popen	variable	build_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_common.py	631	subprocess.Popen	variable	build_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_common.py	1028	subprocess.Popen	variable	aligner_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_common.py	1034	subprocess.Popen	variable	sambam_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_common.py	1042	subprocess.Popen	variable	bamsort_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_common.py	1047	subprocess.Popen	variable	bamindex_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_common.py	1051	os.system	concatenated	"""rm %s"" % (out_fname + "".unsorted"")"		yes	no	no	no	no	no	discarded	high	manual_review
+hisatgenotype_modules/hisatgenotype_typing_common.py	1064	subprocess.Popen	variable	alignview_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_common.py	1185	subprocess.Popen	variable	alignview_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_common.py	1190	subprocess.Popen	variable	sort_read_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_core.py	432	os.system	concatenated	"""samtools index %s"" % alignment_fname"		yes	no	no	no	no	no	discarded	high	manual_review
+hisatgenotype_modules/hisatgenotype_typing_core.py	456	subprocess.Popen	variable	alignview_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_core.py	462	subprocess.Popen	variable	sort_read_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_core.py	468	subprocess.Popen	variable	alignview_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_core.py	2143	os.system	concatenated	"""rm %s*"" % (alignment_fname)"		yes	no	no	no	no	no	discarded	high	manual_review
+hisatgenotype_modules/hisatgenotype_typing_core.py	2180	subprocess.Popen	variable	seq_extract_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_process.py	367	subprocess.Popen	variable	aligner_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_process.py	454	subprocess.Popen	variable	extract_seq_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_process.py	467	subprocess.Popen	variable	extract_seq_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_process.py	949	subprocess.Popen	variable	aligner_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_process.py	1481	subprocess.Popen	variable	aligner_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_process.py	1490	subprocess.Popen	literal_argv	"[""gzip""]"	gzip	no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_process.py	1503	subprocess.Popen	literal_argv	"[""gzip""]"	gzip	no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_process.py	1517	subprocess.Popen	literal_argv	"[""gzip""]"	gzip	no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_process.py	1544	subprocess.Popen	literal_argv	"[""gzip""]"	gzip	no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_process.py	1559	subprocess.Popen	literal_argv	"[""gzip""]"	gzip	no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/hisatgenotype_typing_process.py	1574	subprocess.Popen	literal_argv	"[""gzip""]"	gzip	no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_modules/toolkit_cli.py	167	subprocess.call	variable	command		no	no	no	no	no	no	assigned	high	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_build_genome.py	74	os.system	literal_string	"""wget ftp://ftp.ncbi.nlm.nih.gov/pub/clinvar/""\ ""vcf_GRCh38/archive/2017/clinvar_20170404.vcf.gz"""	wget ftp://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/archive/2017/clinvar_20170404.vcf.gz	yes	no	no	no	no	no	discarded	high	manual_review
+hisatgenotype_tools/hisatgenotype_build_genome.py	86	subprocess.Popen	variable	extract_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_build_genome.py	113	os.system	concatenated	"""wget http://hgdownload.cse.ucsc.edu/goldenPath/hg38/""\ ""database/%s.txt.gz"" % commonvar_fbase"		yes	no	no	no	no	no	discarded	high	manual_review
+hisatgenotype_tools/hisatgenotype_build_genome.py	116	os.system	concatenated	"""gzip -cd %s.txt.gz ""\ ""| awk 'BEGIN{OFS=\""\t\""} ""\ ""{if($2 ~ /^chr/) {$2 = substr($2, 4)}; ""\ ""if($2 == \""M\"") {$2 = \""MT\""} print}' > %s.txt"" \ % (commonvar_fbase, commonvar_fbase)"		yes	no	no	no	no	no	discarded	high	explicit_pipeline_or_shell
+hisatgenotype_tools/hisatgenotype_build_genome.py	129	subprocess.Popen	variable	extract_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_build_genome.py	481	subprocess.call	variable	index_cmd		no	no	no	no	no	no	discarded	high	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_build_genome.py	502	subprocess.call	variable	build_cmd		no	no	no	no	no	yes	discarded	high	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_call_variants.py	223	subprocess.call	variable	sort_cmd		no	no	no	no	no	no	discarded	high	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_call_variants.py	225	subprocess.call	variable	genome_index_cmd		no	no	no	no	no	no	discarded	high	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_call_variants.py	226	subprocess.Popen	variable	bcf_call_cmd_in		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_call_variants.py	227	subprocess.Popen	variable	bcf_call_cmd_out		no	manual	no	no	no	no	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_call_variants.py	261	os.system	generated	""" "".join(cmd)"		yes	no	no	no	no	no	discarded	high	manual_review
+hisatgenotype_tools/hisatgenotype_convert_codis.py	214	subprocess.Popen	variable	aligner_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_convert_codis.py	246	subprocess.Popen	variable	extract_seq_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_convert_codis.py	259	subprocess.Popen	variable	extract_seq_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_extract_RBG.py	256	os.system	variable	cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisatgenotype_tools/hisatgenotype_extract_RBG.py	264	os.system	variable	cmd		yes	no	no	no	no	no	discarded	high	manual_review
+hisatgenotype_tools/hisatgenotype_extract_RBG.py	786	subprocess.Popen	variable	cmd_aligner		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_extract_RBG.py	853	subprocess.Popen	variable	cmd_extractGene		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_extract_codis_data.py	46	subprocess.Popen	variable	download_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_extract_cyp_data.py	55	subprocess.Popen	variable	download_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_extract_cyp_data.py	83	os.system	literal_string	'mkdir cyp_var_files'	mkdir cyp_var_files	yes	no	no	no	no	no	discarded	high	filesystem_api_candidate
+hisatgenotype_tools/hisatgenotype_extract_cyp_data.py	694	os.system	literal_string	'mkdir cyp_msf'	mkdir cyp_msf	yes	no	no	no	no	no	discarded	high	filesystem_api_candidate
+hisatgenotype_tools/hisatgenotype_extract_cyp_data.py	1040	os.system	literal_string	'mkdir gen_fasta'	mkdir gen_fasta	yes	no	no	no	no	no	discarded	high	filesystem_api_candidate
+hisatgenotype_tools/hisatgenotype_legacy.py	70	subprocess.Popen	variable	aligner_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_legacy.py	80	subprocess.Popen	variable	sambam_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_legacy.py	100	subprocess.call	variable	bamsort_cmd		no	no	no	no	no	no	assigned	high	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_legacy.py	117	subprocess.call	variable	bamindex_cmd		no	no	no	no	no	no	assigned	high	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_legacy.py	139	subprocess.Popen	literal_argv	"[""gzip""]"	gzip	no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_legacy.py	144	subprocess.Popen	literal_argv	"[""gzip""]"	gzip	no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_legacy.py	149	subprocess.Popen	literal_argv	"[""gzip""]"	gzip	no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_legacy.py	171	subprocess.Popen	variable	bamview_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_legacy.py	176	subprocess.Popen	variable	sort_read_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_legacy.py	290	subprocess.Popen	variable	genotype_cmd		no	manual	no	no	no	no	assigned	medium	argv_runner_candidate
+hisatgenotype_tools/hisatgenotype_locus_samples.py	210	subprocess.Popen	variable	test_hla_cmd		no	manual	no	no	no	yes	assigned	medium	argv_runner_candidate

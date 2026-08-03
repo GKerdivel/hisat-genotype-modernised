@@ -1,0 +1,1287 @@
+file	line	command_preview	risk	has_pipe_or_redirection
+devel/pre-int_test.sh	22	"hisatgenotype --base hla --locus-list A --debug ""basic,test_size:5,set_seed:101"" --out-dir hg_test1_basic"	low	no
+devel/pre-int_test.sh	24	"hisatgenotype --base hla --locus-list A,B --debug ""pair,test_size:5,set_seed:100"" --out-dir hg_test2_paired"	low	no
+devel/pre-int_test.sh	26	"hisatgenotype --base hla --locus-list A --assembly --debug ""basic,test_size:1,set_seed:101"" --out-dir hg_test3_assembly"	low	no
+devel/pre-int_test.sh	28	wget ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat-genotype/data/hla/ILMN.tar.gz	low	no
+devel/pre-int_test.sh	29	tar xvzf ILMN.tar.gz	low	no
+devel/pre-int_test.sh	31	hisatgenotype --base hla --locus-list A -1 ILMN/NA12892.extracted.1.fq.gz -2 ILMN/NA12892.extracted.2.fq.gz --out-dir hg_test4_realbasic	low	no
+devel/pre-int_test.sh	33	hisatgenotype --base hla --locus-list A --assembly -v -1 ILMN/NA12892.extracted.1.fq.gz -2 ILMN/NA12892.extracted.2.fq.gz --out-dir hg_test5_realassembly	low	no
+etc/debug_hisatgenotype.sh	7	exec 3>&1 4>&2	medium	yes
+etc/debug_hisatgenotype.sh	8	trap 'exec 2>&4 1>&3' 0 1 2 3	medium	yes
+etc/debug_hisatgenotype.sh	9	exec 1>HISATgenoptye_debug.log	medium	yes
+etc/debug_hisatgenotype.sh	16	function system_info() {	low	no
+etc/debug_hisatgenotype.sh	17	"echo ""System release info: """	low	no
+etc/debug_hisatgenotype.sh	18	lsb_release -a	low	no
+etc/debug_hisatgenotype.sh	19	uname -r	low	no
+etc/debug_hisatgenotype.sh	22	function assertInstalled() {	low	no
+etc/debug_hisatgenotype.sh	23	"for var in ""$@""; do"	medium	yes
+etc/debug_hisatgenotype.sh	24	if ! which $var &> /dev/null; then	medium	yes
+etc/debug_hisatgenotype.sh	25	"echo >&2 ""$var cannot be found on your system. Please install before running Debug"""	medium	yes
+etc/debug_hisatgenotype.sh	26	exit 1	low	no
+etc/debug_hisatgenotype.sh	31	assertInstalled curl samtools	low	no
+etc/debug_hisatgenotype.sh	34	"if [ ""$1"" == """" ]; then"	medium	yes
+etc/debug_hisatgenotype.sh	35	"echo >&2 ""Please provide file to test"""	medium	yes
+etc/debug_hisatgenotype.sh	36	exit 1	low	no
+etc/debug_hisatgenotype.sh	38	"if test -f ""$1""; then"	medium	yes
+etc/debug_hisatgenotype.sh	39	"echo ""Running test with $1"""	low	no
+etc/debug_hisatgenotype.sh	41	"echo >&2 ""$1 does not exsist"""	medium	yes
+etc/debug_hisatgenotype.sh	42	exit 1	low	no
+etc/debug_hisatgenotype.sh	47	echo >&1 $(system_info)	medium	yes
+etc/debug_hisatgenotype.sh	49	samtools --version >&1	medium	yes
+etc/debug_hisatgenotype.sh	51	"echo >&1 ""Testing builds"""	medium	yes
+etc/debug_hisatgenotype.sh	52	if type hisat2 > /dev/null 2>&1; then	medium	yes
+etc/debug_hisatgenotype.sh	53	hisat2 --version >&1	medium	yes
+etc/debug_hisatgenotype.sh	55	"echo >&2 ""No HISAT2 system command."""	medium	yes
+etc/debug_hisatgenotype.sh	56	exit 1	low	no
+etc/debug_hisatgenotype.sh	59	if type hisatgenotype > /dev/null 2>&1; then	medium	yes
+etc/debug_hisatgenotype.sh	60	"echo >&1 ""hisatgenotype found"""	medium	yes
+etc/debug_hisatgenotype.sh	62	"echo >&1 ""No HISATgenotype system command."""	medium	yes
+etc/debug_hisatgenotype.sh	65	"echo >&1 ""Downloading and unpacking:"""	medium	yes
+etc/debug_hisatgenotype.sh	66	if curl https://cloud.biohpc.swmed.edu/index.php/s/grch38_snp/download > grch38_snp.tar.gz; then	medium	yes
+etc/debug_hisatgenotype.sh	67	"echo >&1 ""Downloaded GRCh38 HISAT2 file"""	medium	yes
+etc/debug_hisatgenotype.sh	68	tar -xzvf grch38_snp.tar.gz	low	no
+etc/debug_hisatgenotype.sh	70	"echo >&1 ""Cannot download HISAT2 index"""	medium	yes
+etc/debug_hisatgenotype.sh	71	exit 1	low	no
+etc/debug_hisatgenotype.sh	74	if wget ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat-genotype/data/hla/ILMN.tar.gz; then	medium	yes
+etc/debug_hisatgenotype.sh	75	"echo >&1 ""Running preliminary test"""	medium	yes
+etc/debug_hisatgenotype.sh	76	tar xvzf ILMN.tar.gz	low	no
+etc/debug_hisatgenotype.sh	78	hisat2 -x grch38_snp/genome_snp --no-spliced-alignment -X 1000 -1 ILMN/NA12892.extracted.1.fq.gz -2 ILMN/NA12892.extracted.2.fq.gz 2>&1 > /dev/null	medium	yes
+etc/debug_hisatgenotype.sh	82	"echo >&1 ""Running File Test"""	medium	yes
+etc/debug_hisatgenotype.sh	83	hisat2 -x grch38_snp/genome_snp --no-spliced-alignment -X 1000 -U $1 2>&1 > /dev/null	medium	yes
+etc/debug_hisatgenotype.sh	86	rm -r grch38_snp/ ILMN/	low	no
+etc/debug_hisatgenotype.sh	87	rm grch38_snp.tar.gz ILMN.tar.gz	low	no
+etc/run_extract_CP.sh	10	/home-1/dkim136@jhu.edu/infphilo/hisat2/evaluation/tests/HLA_novel/scripts/extract_reads.py --base-fname genotype_genome --reference-type genome --read-dir /home-1/dkim136@jhu.edu/aszalay1/genomes --out-dir CP_80 -p 40 --max-sample 80 --...	low	no
+etc/run_extract_ILMN.sh	10	/home-1/dkim136@jhu.edu/infphilo/hisat2/evaluation/tests/HLA_novel/scripts/extract_reads.py --base-fname genotype_genome --reference-type genome --read-dir /home-1/dkim136@jhu.edu/ssalzbe1/users/infphilo/platinum_genomes --out-dir ILMN -...	low	no
+etc/run_genotype_build.sh	10	/home-1/dkim136@jhu.edu/infphilo/hisat2/evaluation/tests/HLA_novel/hisatgenotype_build_genome.py -p 4 --verbose --commonvar genome.fa genotype_genome	low	no
+etc/run_hisat2_build.sh	10	/home-1/dkim136@jhu.edu/infphilo/hisat2/hisat2/hisat2-build -p 4 --snp genotype_genome.snp --haplotype genotype_genome.haplotype genotype_genome.fa genotype_genome	low	no
+etc/run_type_CP.sh	10	/home-1/dkim136@jhu.edu/infphilo/hisat2/evaluation/tests/HLA_CP_extract_genome_partial/hisat2_test_HLA_genotyping_CP.py CP --num-editdist 2 -p 24 > cp_hla.txt	medium	yes
+hisat2/evaluation/tests/HLA_novel/scripts/run_extract_ILMN_HiSeqX.sh	10	/home-1/dkim136@jhu.edu/infphilo/hisat2/evaluation/tests/HLA_novel/scripts/extract_reads.py --base-fname genotype_genome --reference-type genome --read-dir /home-1/dkim136@jhu.edu/ssalzbe1/users/infphilo/ILMN_HiSeqX --out-dir ILMN_HiSeqX...	low	no
+hisat2/scripts/make_a_thaliana_tair.sh	11	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_a_thaliana_tair.sh	12	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_a_thaliana_tair.sh	13	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_a_thaliana_tair.sh	14	exit 1	low	no
+hisat2/scripts/make_a_thaliana_tair.sh	16	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_a_thaliana_tair.sh	17	return $?	low	no
+hisat2/scripts/make_a_thaliana_tair.sh	19	wget $1	low	no
+hisat2/scripts/make_a_thaliana_tair.sh	20	return $?	low	no
+hisat2/scripts/make_a_thaliana_tair.sh	25	"if [ ! -x ""$BOWTIE_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_a_thaliana_tair.sh	26	if ! which bowtie2-build ; then	medium	yes
+hisat2/scripts/make_a_thaliana_tair.sh	27	"echo ""Could not find bowtie2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_a_thaliana_tair.sh	28	exit 1	low	no
+hisat2/scripts/make_a_thaliana_tair.sh	35	for c in 1 2 3 4 5 C M ; do	medium	yes
+hisat2/scripts/make_a_thaliana_tair.sh	36	if [ ! -f TAIR10_chr$c.fas ] ; then	medium	yes
+hisat2/scripts/make_a_thaliana_tair.sh	39	"[ -n ""$FC"" ] && FC=""$FC,$FN"""	medium	yes
+hisat2/scripts/make_a_thaliana_tair.sh	40	"[ -z ""$FC"" ] && FC=$FN"	medium	yes
+hisat2/scripts/make_a_thaliana_tair.sh	41	"get $F || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_a_thaliana_tair.sh	44	if [ ! -f TAIR10_chr$c.fas ] ; then	medium	yes
+hisat2/scripts/make_a_thaliana_tair.sh	45	"echo ""Could not find chr$c.fas file!"""	low	no
+hisat2/scripts/make_a_thaliana_tair.sh	46	exit 2	low	no
+hisat2/scripts/make_a_thaliana_tair.sh	51	echo $CMD	low	no
+hisat2/scripts/make_a_thaliana_tair.sh	52	if $CMD ; then	medium	yes
+hisat2/scripts/make_a_thaliana_tair.sh	53	"echo ""a_thaliana index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_a_thaliana_tair.sh	55	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_b_taurus_UMD3.sh	46	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_b_taurus_UMD3.sh	47	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_b_taurus_UMD3.sh	48	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_b_taurus_UMD3.sh	49	exit 1	low	no
+hisat2/scripts/make_b_taurus_UMD3.sh	51	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_b_taurus_UMD3.sh	52	return $?	low	no
+hisat2/scripts/make_b_taurus_UMD3.sh	54	wget $1	low	no
+hisat2/scripts/make_b_taurus_UMD3.sh	55	return $?	low	no
+hisat2/scripts/make_b_taurus_UMD3.sh	60	"if [ ! -x ""$BOWTIE_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_b_taurus_UMD3.sh	61	if ! which bowtie2-build ; then	medium	yes
+hisat2/scripts/make_b_taurus_UMD3.sh	62	"echo ""Could not find bowtie2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_b_taurus_UMD3.sh	63	exit 1	low	no
+hisat2/scripts/make_b_taurus_UMD3.sh	73	for c in $CHRS_TO_INDEX ; do	medium	yes
+hisat2/scripts/make_b_taurus_UMD3.sh	74	if [ ! -f ${c}.fa ] ; then	medium	yes
+hisat2/scripts/make_b_taurus_UMD3.sh	76	"get ${FTP_BASE}/$F || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_b_taurus_UMD3.sh	77	"gunzip $F || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_b_taurus_UMD3.sh	79	"[ -n ""$INPUTS"" ] && INPUTS=$INPUTS,${c}.fa"	medium	yes
+hisat2/scripts/make_b_taurus_UMD3.sh	80	"[ -z ""$INPUTS"" ] && INPUTS=${c}.fa"	medium	yes
+hisat2/scripts/make_b_taurus_UMD3.sh	84	echo $CMD	low	no
+hisat2/scripts/make_b_taurus_UMD3.sh	85	if $CMD ; then	medium	yes
+hisat2/scripts/make_b_taurus_UMD3.sh	86	"echo ""$OUTPUT index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_b_taurus_UMD3.sh	88	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_bdgp6.sh	23	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_bdgp6.sh	24	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_bdgp6.sh	25	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_bdgp6.sh	26	exit 1	low	no
+hisat2/scripts/make_bdgp6.sh	28	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_bdgp6.sh	29	return $?	low	no
+hisat2/scripts/make_bdgp6.sh	31	wget $1	low	no
+hisat2/scripts/make_bdgp6.sh	32	return $?	low	no
+hisat2/scripts/make_bdgp6.sh	37	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_bdgp6.sh	38	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_bdgp6.sh	39	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_bdgp6.sh	40	exit 1	low	no
+hisat2/scripts/make_bdgp6.sh	46	rm -f genome.fa	low	no
+hisat2/scripts/make_bdgp6.sh	48	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_bdgp6.sh	49	"get ${ENSEMBL_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_bdgp6.sh	50	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_bdgp6.sh	51	mv $F genome.fa	low	no
+hisat2/scripts/make_bdgp6.sh	55	echo Running $CMD	low	no
+hisat2/scripts/make_bdgp6.sh	56	if $CMD ; then	medium	yes
+hisat2/scripts/make_bdgp6.sh	57	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_bdgp6.sh	59	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	25	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	26	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	27	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_bdgp6_tran.sh	28	exit 1	low	no
+hisat2/scripts/make_bdgp6_tran.sh	30	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_bdgp6_tran.sh	31	return $?	low	no
+hisat2/scripts/make_bdgp6_tran.sh	33	wget $1	low	no
+hisat2/scripts/make_bdgp6_tran.sh	34	return $?	low	no
+hisat2/scripts/make_bdgp6_tran.sh	39	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	40	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	41	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_bdgp6_tran.sh	42	exit 1	low	no
+hisat2/scripts/make_bdgp6_tran.sh	49	"if [ ! -x ""$HISAT2_SS_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	50	if ! which hisat2_extract_splice_sites.py ; then	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	51	"echo ""Could not find hisat2_extract_splice_sites.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_bdgp6_tran.sh	52	exit 1	low	no
+hisat2/scripts/make_bdgp6_tran.sh	59	"if [ ! -x ""$HISAT2_EXON_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	60	if ! which hisat2_extract_exons.py ; then	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	61	"echo ""Could not find hisat2_extract_exons.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_bdgp6_tran.sh	62	exit 1	low	no
+hisat2/scripts/make_bdgp6_tran.sh	68	rm -f genome.fa	low	no
+hisat2/scripts/make_bdgp6_tran.sh	70	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	71	"get ${ENSEMBL_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	72	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	73	mv $F genome.fa	low	no
+hisat2/scripts/make_bdgp6_tran.sh	76	if [ ! -f $GTF_FILE ] ; then	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	77	"get ${ENSEMBL_GTF_BASE}/${GTF_FILE}.gz || (echo ""Error getting ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	78	"gunzip ${GTF_FILE}.gz || (echo ""Error unzipping ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	79	${HISAT2_SS_SCRIPT} ${GTF_FILE} > genome.ss	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	80	${HISAT2_EXON_SCRIPT} ${GTF_FILE} > genome.exon	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	84	echo Running $CMD	low	no
+hisat2/scripts/make_bdgp6_tran.sh	85	if $CMD ; then	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	86	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_bdgp6_tran.sh	88	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_canFam2.sh	10	while [ $i -lt 39 ] ; do	medium	yes
+hisat2/scripts/make_canFam2.sh	21	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_canFam2.sh	22	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_canFam2.sh	23	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_canFam2.sh	24	exit 1	low	no
+hisat2/scripts/make_canFam2.sh	26	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_canFam2.sh	27	return $?	low	no
+hisat2/scripts/make_canFam2.sh	29	wget $1	low	no
+hisat2/scripts/make_canFam2.sh	30	return $?	low	no
+hisat2/scripts/make_canFam2.sh	35	"if [ ! -x ""$BOWTIE_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_canFam2.sh	36	if ! which bowtie2-build ; then	medium	yes
+hisat2/scripts/make_canFam2.sh	37	"echo ""Could not find bowtie2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_canFam2.sh	38	exit 1	low	no
+hisat2/scripts/make_canFam2.sh	45	for c in $CHRS_TO_INDEX ; do	medium	yes
+hisat2/scripts/make_canFam2.sh	46	if [ ! -f ${c}.fa ] ; then	medium	yes
+hisat2/scripts/make_canFam2.sh	48	"get ${CANFAM2_BASE}/$F || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_canFam2.sh	49	"gunzip $F || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_canFam2.sh	51	"[ -n ""$INPUTS"" ] && INPUTS=$INPUTS,${c}.fa"	medium	yes
+hisat2/scripts/make_canFam2.sh	52	"[ -z ""$INPUTS"" ] && INPUTS=${c}.fa"	medium	yes
+hisat2/scripts/make_canFam2.sh	56	echo Running $CMD	low	no
+hisat2/scripts/make_canFam2.sh	57	if $CMD ; then	medium	yes
+hisat2/scripts/make_canFam2.sh	58	"echo ""canFam2 index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_canFam2.sh	60	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_ce10.sh	8	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_ce10.sh	9	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_ce10.sh	10	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_ce10.sh	11	exit 1	low	no
+hisat2/scripts/make_ce10.sh	13	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_ce10.sh	14	return $?	low	no
+hisat2/scripts/make_ce10.sh	16	wget -O `basename $1` $1	high	yes
+hisat2/scripts/make_ce10.sh	17	return $?	low	no
+hisat2/scripts/make_ce10.sh	22	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_ce10.sh	23	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_ce10.sh	24	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_ce10.sh	25	exit 1	low	no
+hisat2/scripts/make_ce10.sh	31	rm -f genome.fa	low	no
+hisat2/scripts/make_ce10.sh	32	"get ${CE10_BASE}/$F || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_ce10.sh	33	"tar xvzfO $F > genome.fa || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_ce10.sh	34	rm $F	low	no
+hisat2/scripts/make_ce10.sh	37	"echo ""Running $CMD"""	low	no
+hisat2/scripts/make_ce10.sh	38	if $CMD ; then	medium	yes
+hisat2/scripts/make_ce10.sh	39	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_ce10.sh	41	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_dm6.sh	15	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_dm6.sh	16	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_dm6.sh	17	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_dm6.sh	18	exit 1	low	no
+hisat2/scripts/make_dm6.sh	20	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_dm6.sh	21	return $?	low	no
+hisat2/scripts/make_dm6.sh	23	wget -O `basename $1` $1	high	yes
+hisat2/scripts/make_dm6.sh	24	return $?	low	no
+hisat2/scripts/make_dm6.sh	29	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_dm6.sh	30	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_dm6.sh	31	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_dm6.sh	32	exit 1	low	no
+hisat2/scripts/make_dm6.sh	38	rm -f genome.fa	low	no
+hisat2/scripts/make_dm6.sh	39	"get ${DM6_BASE}/$F || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_dm6.sh	40	"gzip -cd $F > genome.fa || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_dm6.sh	41	rm $F	low	no
+hisat2/scripts/make_dm6.sh	44	"echo ""Running $CMD"""	low	no
+hisat2/scripts/make_dm6.sh	45	if $CMD ; then	medium	yes
+hisat2/scripts/make_dm6.sh	46	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_dm6.sh	48	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_e_coli.sh	11	"if [ ! -x ""$BOWTIE_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_e_coli.sh	12	if ! which bowtie2-build ; then	medium	yes
+hisat2/scripts/make_e_coli.sh	13	"echo ""Could not find bowtie2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_e_coli.sh	14	exit 1	low	no
+hisat2/scripts/make_e_coli.sh	20	if [ ! -f NC_008253.fna ] ; then	medium	yes
+hisat2/scripts/make_e_coli.sh	21	if ! which wget > /dev/null ; then	medium	yes
+hisat2/scripts/make_e_coli.sh	22	echo wget not found, looking for curl...	low	no
+hisat2/scripts/make_e_coli.sh	23	if ! which curl > /dev/null ; then	medium	yes
+hisat2/scripts/make_e_coli.sh	24	echo curl not found either, aborting...	low	no
+hisat2/scripts/make_e_coli.sh	27	curl ${GENOMES_MIRROR}/Bacteria/Escherichia_coli_536_uid58531/NC_008253.fna -o NC_008253.fna	low	no
+hisat2/scripts/make_e_coli.sh	31	wget ${GENOMES_MIRROR}/Bacteria/Escherichia_coli_536_uid58531/NC_008253.fna	low	no
+hisat2/scripts/make_e_coli.sh	35	if [ ! -f NC_008253.fna ] ; then	medium	yes
+hisat2/scripts/make_e_coli.sh	36	"echo ""Could not find NC_008253.fna file!"""	low	no
+hisat2/scripts/make_e_coli.sh	37	exit 2	low	no
+hisat2/scripts/make_e_coli.sh	41	echo $CMD	low	no
+hisat2/scripts/make_e_coli.sh	42	if $CMD ; then	medium	yes
+hisat2/scripts/make_e_coli.sh	43	"echo ""e_coli index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_e_coli.sh	45	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grch37.sh	23	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch37.sh	24	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch37.sh	25	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grch37.sh	26	exit 1	low	no
+hisat2/scripts/make_grch37.sh	28	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grch37.sh	29	return $?	low	no
+hisat2/scripts/make_grch37.sh	31	wget $1	low	no
+hisat2/scripts/make_grch37.sh	32	return $?	low	no
+hisat2/scripts/make_grch37.sh	37	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grch37.sh	38	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grch37.sh	39	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch37.sh	40	exit 1	low	no
+hisat2/scripts/make_grch37.sh	46	rm -f genome.fa	low	no
+hisat2/scripts/make_grch37.sh	48	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grch37.sh	49	"get ${ENSEMBL_GRCh37_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37.sh	50	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37.sh	51	mv $F genome.fa	low	no
+hisat2/scripts/make_grch37.sh	55	echo Running $CMD	low	no
+hisat2/scripts/make_grch37.sh	56	if $CMD ; then	medium	yes
+hisat2/scripts/make_grch37.sh	57	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grch37.sh	59	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grch37_snp.sh	27	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch37_snp.sh	28	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch37_snp.sh	29	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grch37_snp.sh	30	exit 1	low	no
+hisat2/scripts/make_grch37_snp.sh	32	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grch37_snp.sh	33	return $?	low	no
+hisat2/scripts/make_grch37_snp.sh	35	wget $1	low	no
+hisat2/scripts/make_grch37_snp.sh	36	return $?	low	no
+hisat2/scripts/make_grch37_snp.sh	41	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grch37_snp.sh	42	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grch37_snp.sh	43	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch37_snp.sh	44	exit 1	low	no
+hisat2/scripts/make_grch37_snp.sh	51	"if [ ! -x ""$HISAT2_SNP_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch37_snp.sh	52	if ! which hisat2_extract_snps_haplotypes_UCSC.py ; then	medium	yes
+hisat2/scripts/make_grch37_snp.sh	53	"echo ""Could not find hisat2_extract_snps_haplotypes_UCSC.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch37_snp.sh	54	exit 1	low	no
+hisat2/scripts/make_grch37_snp.sh	60	rm -f genome.fa	low	no
+hisat2/scripts/make_grch37_snp.sh	62	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grch37_snp.sh	63	"get ${ENSEMBL_GRCh37_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp.sh	64	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp.sh	65	mv $F genome.fa	low	no
+hisat2/scripts/make_grch37_snp.sh	69	if [ ! -f $SNP_FILE ] ; then	medium	yes
+hisat2/scripts/make_grch37_snp.sh	70	"get ${UCSC_COMMON_SNP}.gz || (echo ""Error getting ${UCSC_COMMON_SNP}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp.sh	71	"gunzip ${SNP_FILE}.gz || (echo ""Error unzipping ${SNP_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp.sh	72	"awk 'BEGIN{OFS=""\t""} {if($2 ~ /^chr/) {$2 = substr($2, 4)}; if($2 == ""M"") {$2 = ""MT""} print}' ${SNP_FILE} > ${SNP_FILE}.tmp"	medium	yes
+hisat2/scripts/make_grch37_snp.sh	73	mv ${SNP_FILE}.tmp ${SNP_FILE}	low	no
+hisat2/scripts/make_grch37_snp.sh	74	${HISAT2_SNP_SCRIPT} genome.fa ${SNP_FILE} genome	low	no
+hisat2/scripts/make_grch37_snp.sh	78	echo Running $CMD	low	no
+hisat2/scripts/make_grch37_snp.sh	79	if $CMD ; then	medium	yes
+hisat2/scripts/make_grch37_snp.sh	80	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grch37_snp.sh	82	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	29	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	30	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	31	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	32	exit 1	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	34	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grch37_snp_tran.sh	35	return $?	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	37	wget $1	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	38	return $?	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	43	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	44	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	45	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	46	exit 1	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	53	"if [ ! -x ""$HISAT2_SNP_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	54	if ! which hisat2_extract_snps_haplotypes_UCSC.py ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	55	"echo ""Could not find hisat2_extract_snps_haplotypes_UCSC.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	56	exit 1	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	63	"if [ ! -x ""$HISAT2_SS_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	64	if ! which hisat2_extract_splice_sites.py ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	65	"echo ""Could not find hisat2_extract_splice_sites.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	66	exit 1	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	73	"if [ ! -x ""$HISAT2_EXON_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	74	if ! which hisat2_extract_exons.py ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	75	"echo ""Could not find hisat2_extract_exons.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	76	exit 1	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	82	rm -f genome.fa	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	84	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	85	"get ${ENSEMBL_GRCh37_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	86	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	87	mv $F genome.fa	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	91	if [ ! -f $SNP_FILE ] ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	92	"get ${UCSC_COMMON_SNP}.gz || (echo ""Error getting ${UCSC_COMMON_SNP}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	93	"gunzip ${SNP_FILE}.gz || (echo ""Error unzipping ${SNP_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	94	"awk 'BEGIN{OFS=""\t""} {if($2 ~ /^chr/) {$2 = substr($2, 4)}; if($2 == ""M"") {$2 = ""MT""} print}' ${SNP_FILE} > ${SNP_FILE}.tmp"	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	95	mv ${SNP_FILE}.tmp ${SNP_FILE}	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	96	${HISAT2_SNP_SCRIPT} genome.fa ${SNP_FILE} genome	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	99	if [ ! -f $GTF_FILE ] ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	100	"get ${ENSEMBL_GRCh37_GTF_BASE}/${GTF_FILE}.gz || (echo ""Error getting ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	101	"gunzip ${GTF_FILE}.gz || (echo ""Error unzipping ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	102	${HISAT2_SS_SCRIPT} ${GTF_FILE} > genome.ss	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	103	${HISAT2_EXON_SCRIPT} ${GTF_FILE} > genome.exon	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	107	echo Running $CMD	low	no
+hisat2/scripts/make_grch37_snp_tran.sh	108	if $CMD ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	109	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grch37_snp_tran.sh	111	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	31	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	32	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	33	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	34	exit 1	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	36	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	37	return $?	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	39	wget $1	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	40	return $?	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	45	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	46	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	47	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	48	exit 1	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	55	"if [ ! -x ""$HISAT2_SNP_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	56	if ! which hisat2_extract_snps_haplotypes_UCSC.py ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	57	"echo ""Could not find hisat2_extract_snps_haplotypes_UCSC.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	58	exit 1	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	65	"if [ ! -x ""$HISAT2_SS_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	66	if ! which hisat2_extract_splice_sites.py ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	67	"echo ""Could not find hisat2_extract_splice_sites.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	68	exit 1	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	75	"if [ ! -x ""$HISAT2_EXON_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	76	if ! which hisat2_extract_exons.py ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	77	"echo ""Could not find hisat2_extract_exons.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	78	exit 1	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	84	rm -f genome.fa	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	86	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	87	"get ${ENSEMBL_GRCh37_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	88	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	89	mv $F genome.fa	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	90	"get ${ERCC_FTP} || (echo ""Error getting ${ERCC_FILE}.zip"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	91	unzip ${ERCC_FILE}.zip	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	92	cat ${ERCC_FILE}.fa >> genome.fa	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	95	if [ ! -f $GTF_FILE ] ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	96	"get ${ENSEMBL_GRCh37_GTF_BASE}/${GTF_FILE}.gz || (echo ""Error getting ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	97	"gunzip ${GTF_FILE}.gz || (echo ""Error unzipping ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	98	cat ${ERCC_FILE}.gtf >> ${GTF_FILE}	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	99	${HISAT2_SS_SCRIPT} ${GTF_FILE} > genome.ss	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	100	${HISAT2_EXON_SCRIPT} ${GTF_FILE} > genome.exon	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	103	if [ ! -f $SNP_FILE ] ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	104	"get ${UCSC_COMMON_SNP}.gz || (echo ""Error getting ${UCSC_COMMON_SNP}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	105	"gunzip ${SNP_FILE}.gz || (echo ""Error unzipping ${SNP_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	106	"awk 'BEGIN{OFS=""\t""} {if($2 ~ /^chr/) {$2 = substr($2, 4)}; if($2 == ""M"") {$2 = ""MT""} print}' ${SNP_FILE} > ${SNP_FILE}.tmp"	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	107	mv ${SNP_FILE}.tmp ${SNP_FILE}	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	108	${HISAT2_SNP_SCRIPT} genome.fa ${SNP_FILE} genome	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	112	echo Running $CMD	low	no
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	113	if $CMD ; then	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	114	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grch37_snp_tran_ercc.sh	116	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grch37_tran.sh	25	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch37_tran.sh	26	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch37_tran.sh	27	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grch37_tran.sh	28	exit 1	low	no
+hisat2/scripts/make_grch37_tran.sh	30	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grch37_tran.sh	31	return $?	low	no
+hisat2/scripts/make_grch37_tran.sh	33	wget $1	low	no
+hisat2/scripts/make_grch37_tran.sh	34	return $?	low	no
+hisat2/scripts/make_grch37_tran.sh	39	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grch37_tran.sh	40	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grch37_tran.sh	41	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch37_tran.sh	42	exit 1	low	no
+hisat2/scripts/make_grch37_tran.sh	49	"if [ ! -x ""$HISAT2_SS_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch37_tran.sh	50	if ! which hisat2_extract_splice_sites.py ; then	medium	yes
+hisat2/scripts/make_grch37_tran.sh	51	"echo ""Could not find hisat2_extract_splice_sites.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch37_tran.sh	52	exit 1	low	no
+hisat2/scripts/make_grch37_tran.sh	59	"if [ ! -x ""$HISAT2_EXON_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch37_tran.sh	60	if ! which hisat2_extract_exons.py ; then	medium	yes
+hisat2/scripts/make_grch37_tran.sh	61	"echo ""Could not find hisat2_extract_exons.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch37_tran.sh	62	exit 1	low	no
+hisat2/scripts/make_grch37_tran.sh	68	rm -f genome.fa	low	no
+hisat2/scripts/make_grch37_tran.sh	70	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grch37_tran.sh	71	"get ${ENSEMBL_GRCh37_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_tran.sh	72	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_tran.sh	73	mv $F genome.fa	low	no
+hisat2/scripts/make_grch37_tran.sh	76	if [ ! -f $GTF_FILE ] ; then	medium	yes
+hisat2/scripts/make_grch37_tran.sh	77	"get ${ENSEMBL_GRCh37_GTF_BASE}/${GTF_FILE}.gz || (echo ""Error getting ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_tran.sh	78	"gunzip ${GTF_FILE}.gz || (echo ""Error unzipping ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch37_tran.sh	79	${HISAT2_SS_SCRIPT} ${GTF_FILE} > genome.ss	medium	yes
+hisat2/scripts/make_grch37_tran.sh	80	${HISAT2_EXON_SCRIPT} ${GTF_FILE} > genome.exon	medium	yes
+hisat2/scripts/make_grch37_tran.sh	84	echo Running $CMD	low	no
+hisat2/scripts/make_grch37_tran.sh	85	if $CMD ; then	medium	yes
+hisat2/scripts/make_grch37_tran.sh	86	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grch37_tran.sh	88	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grch38.sh	23	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch38.sh	24	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch38.sh	25	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grch38.sh	26	exit 1	low	no
+hisat2/scripts/make_grch38.sh	28	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grch38.sh	29	return $?	low	no
+hisat2/scripts/make_grch38.sh	31	wget $1	low	no
+hisat2/scripts/make_grch38.sh	32	return $?	low	no
+hisat2/scripts/make_grch38.sh	37	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38.sh	38	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grch38.sh	39	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38.sh	40	exit 1	low	no
+hisat2/scripts/make_grch38.sh	46	rm -f genome.fa	low	no
+hisat2/scripts/make_grch38.sh	48	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grch38.sh	49	"get ${ENSEMBL_GRCh38_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38.sh	50	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38.sh	51	mv $F genome.fa	low	no
+hisat2/scripts/make_grch38.sh	55	echo Running $CMD	low	no
+hisat2/scripts/make_grch38.sh	56	if $CMD ; then	medium	yes
+hisat2/scripts/make_grch38.sh	57	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grch38.sh	59	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grch38_rep.sh	23	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch38_rep.sh	24	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch38_rep.sh	25	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grch38_rep.sh	26	exit 1	low	no
+hisat2/scripts/make_grch38_rep.sh	28	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grch38_rep.sh	29	return $?	low	no
+hisat2/scripts/make_grch38_rep.sh	31	wget $1	low	no
+hisat2/scripts/make_grch38_rep.sh	32	return $?	low	no
+hisat2/scripts/make_grch38_rep.sh	37	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_rep.sh	38	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grch38_rep.sh	39	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_rep.sh	40	exit 1	low	no
+hisat2/scripts/make_grch38_rep.sh	47	"if [ ! -x ""$HISAT2_REPEAT_EXE"" ]; then"	medium	yes
+hisat2/scripts/make_grch38_rep.sh	48	if ! which hisat2-repeat ; then	medium	yes
+hisat2/scripts/make_grch38_rep.sh	49	"echo ""Could not find hisat2-repeat in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_rep.sh	50	exit 1	low	no
+hisat2/scripts/make_grch38_rep.sh	56	rm -f genome.fa	low	no
+hisat2/scripts/make_grch38_rep.sh	58	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grch38_rep.sh	59	"get ${ENSEMBL_GRCh38_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_rep.sh	60	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_rep.sh	61	mv $F genome.fa	low	no
+hisat2/scripts/make_grch38_rep.sh	66	echo Running $CMD	low	no
+hisat2/scripts/make_grch38_rep.sh	67	$CMD	low	no
+hisat2/scripts/make_grch38_rep.sh	68	"[[ ""$?"" -eq 0 ]] || { echo ""Index building failed; see error message""; exit 1; };"	medium	yes
+hisat2/scripts/make_grch38_rep.sh	71	echo Running $CMD	low	no
+hisat2/scripts/make_grch38_rep.sh	72	if $CMD ; then	medium	yes
+hisat2/scripts/make_grch38_rep.sh	73	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grch38_rep.sh	75	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grch38_snp.sh	27	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch38_snp.sh	28	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch38_snp.sh	29	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grch38_snp.sh	30	exit 1	low	no
+hisat2/scripts/make_grch38_snp.sh	32	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grch38_snp.sh	33	return $?	low	no
+hisat2/scripts/make_grch38_snp.sh	35	wget $1	low	no
+hisat2/scripts/make_grch38_snp.sh	36	return $?	low	no
+hisat2/scripts/make_grch38_snp.sh	41	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_snp.sh	42	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grch38_snp.sh	43	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_snp.sh	44	exit 1	low	no
+hisat2/scripts/make_grch38_snp.sh	51	"if [ ! -x ""$HISAT2_SNP_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_snp.sh	52	if ! which hisat2_extract_snps_haplotypes_UCSC.py ; then	medium	yes
+hisat2/scripts/make_grch38_snp.sh	53	"echo ""Could not find hisat2_extract_snps_haplotypes_UCSC.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_snp.sh	54	exit 1	low	no
+hisat2/scripts/make_grch38_snp.sh	60	rm -f genome.fa	low	no
+hisat2/scripts/make_grch38_snp.sh	62	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grch38_snp.sh	63	"get ${ENSEMBL_GRCh38_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp.sh	64	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp.sh	65	mv $F genome.fa	low	no
+hisat2/scripts/make_grch38_snp.sh	69	if [ ! -f $SNP_FILE ] ; then	medium	yes
+hisat2/scripts/make_grch38_snp.sh	70	"get ${UCSC_COMMON_SNP}.gz || (echo ""Error getting ${UCSC_COMMON_SNP}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp.sh	71	"gunzip ${SNP_FILE}.gz || (echo ""Error unzipping ${SNP_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp.sh	72	"awk 'BEGIN{OFS=""\t""} {if($2 ~ /^chr/) {$2 = substr($2, 4)}; if($2 == ""M"") {$2 = ""MT""} print}' ${SNP_FILE} > ${SNP_FILE}.tmp"	medium	yes
+hisat2/scripts/make_grch38_snp.sh	73	mv ${SNP_FILE}.tmp ${SNP_FILE}	low	no
+hisat2/scripts/make_grch38_snp.sh	74	${HISAT2_SNP_SCRIPT} genome.fa ${SNP_FILE} genome	low	no
+hisat2/scripts/make_grch38_snp.sh	78	echo Running $CMD	low	no
+hisat2/scripts/make_grch38_snp.sh	79	if $CMD ; then	medium	yes
+hisat2/scripts/make_grch38_snp.sh	80	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grch38_snp.sh	82	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	27	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	28	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	29	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	30	exit 1	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	32	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grch38_snp_rep.sh	33	return $?	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	35	wget $1	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	36	return $?	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	41	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	42	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	43	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	44	exit 1	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	51	"if [ ! -x ""$HISAT2_SNP_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	52	if ! which hisat2_extract_snps_haplotypes_UCSC.py ; then	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	53	"echo ""Could not find hisat2_extract_snps_haplotypes_UCSC.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	54	exit 1	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	61	"if [ ! -x ""$HISAT2_REPEAT_EXE"" ]; then"	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	62	if ! which hisat2-repeat ; then	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	63	"echo ""Could not find hisat2-repeat in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	64	exit 1	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	70	rm -f genome.fa	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	72	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	73	"get ${ENSEMBL_GRCh38_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	74	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	75	mv $F genome.fa	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	79	if [ ! -f $SNP_FILE ] ; then	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	80	"get ${UCSC_COMMON_SNP}.gz || (echo ""Error getting ${UCSC_COMMON_SNP}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	81	"gunzip ${SNP_FILE}.gz || (echo ""Error unzipping ${SNP_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	82	"awk 'BEGIN{OFS=""\t""} {if($2 ~ /^chr/) {$2 = substr($2, 4)}; if($2 == ""M"") {$2 = ""MT""} print}' ${SNP_FILE} > ${SNP_FILE}.tmp"	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	83	mv ${SNP_FILE}.tmp ${SNP_FILE}	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	84	${HISAT2_SNP_SCRIPT} genome.fa ${SNP_FILE} genome	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	89	echo Running $CMD	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	90	$CMD	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	91	"[[ ""$?"" -eq 0 ]] || { echo ""Index building failed; see error message""; exit 1; };"	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	94	echo Running $CMD	low	no
+hisat2/scripts/make_grch38_snp_rep.sh	95	if $CMD ; then	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	96	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grch38_snp_rep.sh	98	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	29	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	30	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	31	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	32	exit 1	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	34	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grch38_snp_tran.sh	35	return $?	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	37	wget $1	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	38	return $?	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	43	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	44	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	45	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	46	exit 1	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	53	"if [ ! -x ""$HISAT2_SNP_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	54	if ! which hisat2_extract_snps_haplotypes_UCSC.py ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	55	"echo ""Could not find hisat2_extract_snps_haplotypes_UCSC.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	56	exit 1	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	63	"if [ ! -x ""$HISAT2_SS_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	64	if ! which hisat2_extract_splice_sites.py ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	65	"echo ""Could not find hisat2_extract_splice_sites.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	66	exit 1	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	73	"if [ ! -x ""$HISAT2_EXON_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	74	if ! which hisat2_extract_exons.py ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	75	"echo ""Could not find hisat2_extract_exons.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	76	exit 1	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	82	rm -f genome.fa	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	84	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	85	"get ${ENSEMBL_GRCh38_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	86	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	87	mv $F genome.fa	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	91	if [ ! -f $SNP_FILE ] ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	92	"get ${UCSC_COMMON_SNP}.gz || (echo ""Error getting ${UCSC_COMMON_SNP}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	93	"gunzip ${SNP_FILE}.gz || (echo ""Error unzipping ${SNP_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	94	"awk 'BEGIN{OFS=""\t""} {if($2 ~ /^chr/) {$2 = substr($2, 4)}; if($2 == ""M"") {$2 = ""MT""} print}' ${SNP_FILE} > ${SNP_FILE}.tmp"	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	95	mv ${SNP_FILE}.tmp ${SNP_FILE}	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	96	${HISAT2_SNP_SCRIPT} genome.fa ${SNP_FILE} genome	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	99	if [ ! -f $GTF_FILE ] ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	100	"get ${ENSEMBL_GRCh38_GTF_BASE}/${GTF_FILE}.gz || (echo ""Error getting ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	101	"gunzip ${GTF_FILE}.gz || (echo ""Error unzipping ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	102	${HISAT2_SS_SCRIPT} ${GTF_FILE} > genome.ss	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	103	${HISAT2_EXON_SCRIPT} ${GTF_FILE} > genome.exon	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	107	echo Running $CMD	low	no
+hisat2/scripts/make_grch38_snp_tran.sh	108	if $CMD ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	109	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grch38_snp_tran.sh	111	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	31	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	32	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	33	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	34	exit 1	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	36	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	37	return $?	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	39	wget $1	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	40	return $?	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	45	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	46	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	47	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	48	exit 1	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	55	"if [ ! -x ""$HISAT2_SNP_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	56	if ! which hisat2_extract_snps_haplotypes_UCSC.py ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	57	"echo ""Could not find hisat2_extract_snps_haplotypes_UCSC.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	58	exit 1	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	65	"if [ ! -x ""$HISAT2_SS_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	66	if ! which hisat2_extract_splice_sites.py ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	67	"echo ""Could not find hisat2_extract_splice_sites.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	68	exit 1	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	75	"if [ ! -x ""$HISAT2_EXON_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	76	if ! which hisat2_extract_exons.py ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	77	"echo ""Could not find hisat2_extract_exons.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	78	exit 1	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	84	rm -f genome.fa	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	86	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	87	"get ${ENSEMBL_GRCh37_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	88	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	89	mv $F genome.fa	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	90	"get ${ERCC_FTP} || (echo ""Error getting ${ERCC_FILE}.zip"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	91	unzip ${ERCC_FILE}.zip	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	92	cat ${ERCC_FILE}.fa >> genome.fa	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	95	if [ ! -f $GTF_FILE ] ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	96	"get ${ENSEMBL_GRCh37_GTF_BASE}/${GTF_FILE}.gz || (echo ""Error getting ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	97	"gunzip ${GTF_FILE}.gz || (echo ""Error unzipping ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	98	cat ${ERCC_FILE}.gtf >> ${GTF_FILE}	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	99	${HISAT2_SS_SCRIPT} ${GTF_FILE} > genome.ss	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	100	${HISAT2_EXON_SCRIPT} ${GTF_FILE} > genome.exon	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	103	if [ ! -f $SNP_FILE ] ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	104	"get ${UCSC_COMMON_SNP}.gz || (echo ""Error getting ${UCSC_COMMON_SNP}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	105	"gunzip ${SNP_FILE}.gz || (echo ""Error unzipping ${SNP_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	106	"awk 'BEGIN{OFS=""\t""} {if($2 ~ /^chr/) {$2 = substr($2, 4)}; if($2 == ""M"") {$2 = ""MT""} print}' ${SNP_FILE} > ${SNP_FILE}.tmp"	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	107	mv ${SNP_FILE}.tmp ${SNP_FILE}	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	108	${HISAT2_SNP_SCRIPT} genome.fa ${SNP_FILE} genome	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	112	echo Running $CMD	low	no
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	113	if $CMD ; then	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	114	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grch38_snp_tran_ercc.sh	116	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grch38_tran.sh	25	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch38_tran.sh	26	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grch38_tran.sh	27	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grch38_tran.sh	28	exit 1	low	no
+hisat2/scripts/make_grch38_tran.sh	30	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grch38_tran.sh	31	return $?	low	no
+hisat2/scripts/make_grch38_tran.sh	33	wget $1	low	no
+hisat2/scripts/make_grch38_tran.sh	34	return $?	low	no
+hisat2/scripts/make_grch38_tran.sh	39	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_tran.sh	40	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grch38_tran.sh	41	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_tran.sh	42	exit 1	low	no
+hisat2/scripts/make_grch38_tran.sh	49	"if [ ! -x ""$HISAT2_SS_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_tran.sh	50	if ! which hisat2_extract_splice_sites.py ; then	medium	yes
+hisat2/scripts/make_grch38_tran.sh	51	"echo ""Could not find hisat2_extract_splice_sites.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_tran.sh	52	exit 1	low	no
+hisat2/scripts/make_grch38_tran.sh	59	"if [ ! -x ""$HISAT2_EXON_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grch38_tran.sh	60	if ! which hisat2_extract_exons.py ; then	medium	yes
+hisat2/scripts/make_grch38_tran.sh	61	"echo ""Could not find hisat2_extract_exons.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grch38_tran.sh	62	exit 1	low	no
+hisat2/scripts/make_grch38_tran.sh	68	rm -f genome.fa	low	no
+hisat2/scripts/make_grch38_tran.sh	70	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grch38_tran.sh	71	"get ${ENSEMBL_GRCh38_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_tran.sh	72	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_tran.sh	73	mv $F genome.fa	low	no
+hisat2/scripts/make_grch38_tran.sh	76	if [ ! -f $GTF_FILE ] ; then	medium	yes
+hisat2/scripts/make_grch38_tran.sh	77	"get ${ENSEMBL_GRCh38_GTF_BASE}/${GTF_FILE}.gz || (echo ""Error getting ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_tran.sh	78	"gunzip ${GTF_FILE}.gz || (echo ""Error unzipping ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grch38_tran.sh	79	${HISAT2_SS_SCRIPT} ${GTF_FILE} > genome.ss	medium	yes
+hisat2/scripts/make_grch38_tran.sh	80	${HISAT2_EXON_SCRIPT} ${GTF_FILE} > genome.exon	medium	yes
+hisat2/scripts/make_grch38_tran.sh	84	echo Running $CMD	low	no
+hisat2/scripts/make_grch38_tran.sh	85	if $CMD ; then	medium	yes
+hisat2/scripts/make_grch38_tran.sh	86	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grch38_tran.sh	88	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grcm38.sh	18	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grcm38.sh	19	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grcm38.sh	20	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grcm38.sh	21	exit 1	low	no
+hisat2/scripts/make_grcm38.sh	23	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grcm38.sh	24	return $?	low	no
+hisat2/scripts/make_grcm38.sh	26	wget $1	low	no
+hisat2/scripts/make_grcm38.sh	27	return $?	low	no
+hisat2/scripts/make_grcm38.sh	32	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grcm38.sh	33	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grcm38.sh	34	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grcm38.sh	35	exit 1	low	no
+hisat2/scripts/make_grcm38.sh	41	rm -f genome.fa	low	no
+hisat2/scripts/make_grcm38.sh	43	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grcm38.sh	44	"get ${ENSEMBL_GRCm38_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38.sh	45	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38.sh	46	mv $F genome.fa	low	no
+hisat2/scripts/make_grcm38.sh	50	echo Running $CMD	low	no
+hisat2/scripts/make_grcm38.sh	51	if $CMD ; then	medium	yes
+hisat2/scripts/make_grcm38.sh	52	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grcm38.sh	54	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	22	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	23	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	24	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grcm38_snp.sh	25	exit 1	low	no
+hisat2/scripts/make_grcm38_snp.sh	27	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grcm38_snp.sh	28	return $?	low	no
+hisat2/scripts/make_grcm38_snp.sh	30	wget $1	low	no
+hisat2/scripts/make_grcm38_snp.sh	31	return $?	low	no
+hisat2/scripts/make_grcm38_snp.sh	36	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	37	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	38	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grcm38_snp.sh	39	exit 1	low	no
+hisat2/scripts/make_grcm38_snp.sh	46	"if [ ! -x ""$HISAT2_SNP_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	47	if ! which hisat2_extract_snps_haplotypes_UCSC.py ; then	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	48	"echo ""Could not find hisat2_extract_snps_haplotypes_UCSC.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grcm38_snp.sh	49	exit 1	low	no
+hisat2/scripts/make_grcm38_snp.sh	55	rm -f genome.fa	low	no
+hisat2/scripts/make_grcm38_snp.sh	57	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	58	"get ${ENSEMBL_GRCm38_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	59	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	60	mv $F genome.fa	low	no
+hisat2/scripts/make_grcm38_snp.sh	64	if [ ! -f $SNP_FILE ] ; then	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	65	"get ${UCSC_COMMON_SNP}.gz || (echo ""Error getting ${UCSC_COMMON_SNP}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	66	"gunzip ${SNP_FILE}.gz || (echo ""Error unzipping ${SNP_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	67	"awk 'BEGIN{OFS=""\t""} {if($2 ~ /^chr/) {$2 = substr($2, 4)}; if($2 == ""M"") {$2 = ""MT""} print}' ${SNP_FILE} > ${SNP_FILE}.tmp"	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	68	mv ${SNP_FILE}.tmp ${SNP_FILE}	low	no
+hisat2/scripts/make_grcm38_snp.sh	69	${HISAT2_SNP_SCRIPT} genome.fa ${SNP_FILE} genome	low	no
+hisat2/scripts/make_grcm38_snp.sh	73	echo Running $CMD	low	no
+hisat2/scripts/make_grcm38_snp.sh	74	if $CMD ; then	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	75	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grcm38_snp.sh	77	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	24	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	25	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	26	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	27	exit 1	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	29	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	30	return $?	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	32	wget $1	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	33	return $?	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	38	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	39	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	40	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	41	exit 1	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	48	"if [ ! -x ""$HISAT2_SNP_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	49	if ! which hisat2_extract_snps_haplotypes_UCSC.py ; then	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	50	"echo ""Could not find hisat2_extract_snps_haplotypes_UCSC.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	51	exit 1	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	58	"if [ ! -x ""$HISAT2_SS_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	59	if ! which hisat2_extract_splice_sites.py ; then	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	60	"echo ""Could not find hisat2_extract_splice_sites.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	61	exit 1	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	68	"if [ ! -x ""$HISAT2_EXON_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	69	if ! which hisat2_extract_exons.py ; then	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	70	"echo ""Could not find hisat2_extract_exons.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	71	exit 1	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	77	rm -f genome.fa	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	79	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	80	"get ${ENSEMBL_GRCm38_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	81	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	82	mv $F genome.fa	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	86	if [ ! -f $SNP_FILE ] ; then	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	87	"get ${UCSC_COMMON_SNP}.gz || (echo ""Error getting ${UCSC_COMMON_SNP}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	88	"gunzip ${SNP_FILE}.gz || (echo ""Error unzipping ${SNP_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	89	"awk 'BEGIN{OFS=""\t""} {if($2 ~ /^chr/) {$2 = substr($2, 4)}; if($2 == ""M"") {$2 = ""MT""} print}' ${SNP_FILE} > ${SNP_FILE}.tmp"	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	90	mv ${SNP_FILE}.tmp ${SNP_FILE}	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	91	${HISAT2_SNP_SCRIPT} genome.fa ${SNP_FILE} genome	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	94	if [ ! -f $GTF_FILE ] ; then	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	95	"get ${ENSEMBL_GRCm38_GTF_BASE}/${GTF_FILE}.gz || (echo ""Error getting ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	96	"gunzip ${GTF_FILE}.gz || (echo ""Error unzipping ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	97	${HISAT2_SS_SCRIPT} ${GTF_FILE} > genome.ss	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	98	${HISAT2_EXON_SCRIPT} ${GTF_FILE} > genome.exon	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	102	echo Running $CMD	low	no
+hisat2/scripts/make_grcm38_snp_tran.sh	103	if $CMD ; then	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	104	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grcm38_snp_tran.sh	106	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	21	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	22	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	23	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_grcm38_tran.sh	24	exit 1	low	no
+hisat2/scripts/make_grcm38_tran.sh	26	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_grcm38_tran.sh	27	return $?	low	no
+hisat2/scripts/make_grcm38_tran.sh	29	wget $1	low	no
+hisat2/scripts/make_grcm38_tran.sh	30	return $?	low	no
+hisat2/scripts/make_grcm38_tran.sh	35	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	36	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	37	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_grcm38_tran.sh	38	exit 1	low	no
+hisat2/scripts/make_grcm38_tran.sh	45	"if [ ! -x ""$HISAT2_SS_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	46	if ! which hisat2_extract_splice_sites.py ; then	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	47	"echo ""Could not find hisat2_extract_splice_sites.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grcm38_tran.sh	48	exit 1	low	no
+hisat2/scripts/make_grcm38_tran.sh	55	"if [ ! -x ""$HISAT2_EXON_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	56	if ! which hisat2_extract_exons.py ; then	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	57	"echo ""Could not find hisat2_extract_exons.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_grcm38_tran.sh	58	exit 1	low	no
+hisat2/scripts/make_grcm38_tran.sh	64	rm -f genome.fa	low	no
+hisat2/scripts/make_grcm38_tran.sh	66	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	67	"get ${ENSEMBL_GRCm38_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	68	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	69	mv $F genome.fa	low	no
+hisat2/scripts/make_grcm38_tran.sh	72	if [ ! -f $GTF_FILE ] ; then	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	73	"get ${ENSEMBL_GRCm38_GTF_BASE}/${GTF_FILE}.gz || (echo ""Error getting ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	74	"gunzip ${GTF_FILE}.gz || (echo ""Error unzipping ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	75	${HISAT2_SS_SCRIPT} ${GTF_FILE} > genome.ss	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	76	${HISAT2_EXON_SCRIPT} ${GTF_FILE} > genome.exon	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	80	echo Running $CMD	low	no
+hisat2/scripts/make_grcm38_tran.sh	81	if $CMD ; then	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	82	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_grcm38_tran.sh	84	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_hg19.sh	20	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_hg19.sh	21	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_hg19.sh	22	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_hg19.sh	23	exit 1	low	no
+hisat2/scripts/make_hg19.sh	25	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_hg19.sh	26	return $?	low	no
+hisat2/scripts/make_hg19.sh	28	wget $1	low	no
+hisat2/scripts/make_hg19.sh	29	return $?	low	no
+hisat2/scripts/make_hg19.sh	34	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_hg19.sh	35	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_hg19.sh	36	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_hg19.sh	37	exit 1	low	no
+hisat2/scripts/make_hg19.sh	43	rm -f genome.fa	low	no
+hisat2/scripts/make_hg19.sh	44	"get ${UCSC_HG19_BASE}/$F || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_hg19.sh	45	"tar xvzfO $F > genome.fa || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_hg19.sh	46	rm $F	low	no
+hisat2/scripts/make_hg19.sh	49	echo Running $CMD	low	no
+hisat2/scripts/make_hg19.sh	50	if $CMD ; then	medium	yes
+hisat2/scripts/make_hg19.sh	51	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_hg19.sh	53	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_hg38.sh	20	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_hg38.sh	21	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_hg38.sh	22	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_hg38.sh	23	exit 1	low	no
+hisat2/scripts/make_hg38.sh	25	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_hg38.sh	26	return $?	low	no
+hisat2/scripts/make_hg38.sh	28	wget $1	low	no
+hisat2/scripts/make_hg38.sh	29	return $?	low	no
+hisat2/scripts/make_hg38.sh	34	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_hg38.sh	35	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_hg38.sh	36	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_hg38.sh	37	exit 1	low	no
+hisat2/scripts/make_hg38.sh	43	rm -f genome.fa	low	no
+hisat2/scripts/make_hg38.sh	44	"get ${UCSC_HG38_BASE}/$F || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_hg38.sh	45	"tar xvzfO $F > genome.fa || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_hg38.sh	46	rm $F	low	no
+hisat2/scripts/make_hg38.sh	49	echo Running $CMD	low	no
+hisat2/scripts/make_hg38.sh	50	if $CMD ; then	medium	yes
+hisat2/scripts/make_hg38.sh	51	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_hg38.sh	53	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_hg38_allsnp.sh	24	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_hg38_allsnp.sh	25	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_hg38_allsnp.sh	26	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_hg38_allsnp.sh	27	exit 1	low	no
+hisat2/scripts/make_hg38_allsnp.sh	29	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_hg38_allsnp.sh	30	return $?	low	no
+hisat2/scripts/make_hg38_allsnp.sh	32	wget $1	low	no
+hisat2/scripts/make_hg38_allsnp.sh	33	return $?	low	no
+hisat2/scripts/make_hg38_allsnp.sh	38	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_hg38_allsnp.sh	39	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_hg38_allsnp.sh	40	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_hg38_allsnp.sh	41	exit 1	low	no
+hisat2/scripts/make_hg38_allsnp.sh	48	"if [ ! -x ""$HISAT2_SNP_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_hg38_allsnp.sh	49	if ! which hisat2_extract_snps_haplotypes_UCSC.py ; then	medium	yes
+hisat2/scripts/make_hg38_allsnp.sh	50	"echo ""Could not find hisat2_extract_snps_haplotypes_UCSC.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_hg38_allsnp.sh	51	exit 1	low	no
+hisat2/scripts/make_hg38_allsnp.sh	57	rm -f genome.fa	low	no
+hisat2/scripts/make_hg38_allsnp.sh	58	"get ${UCSC_HG38_BASE}/$F || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_hg38_allsnp.sh	59	"tar xvzf $F || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_hg38_allsnp.sh	60	for i in {1..22}; do cat chroms/chr$i.fa >> genome.fa; done	medium	yes
+hisat2/scripts/make_hg38_allsnp.sh	61	cat chroms/chr[XYM].fa >> genome.fa	medium	yes
+hisat2/scripts/make_hg38_allsnp.sh	62	rm $F	low	no
+hisat2/scripts/make_hg38_allsnp.sh	64	if [ ! -f $SNP_FILE ] ; then	medium	yes
+hisat2/scripts/make_hg38_allsnp.sh	65	"get ${UCSC_SNP}.gz || (echo ""Error getting ${UCSC_COMMON_SNP}"" && exit 1)"	medium	yes
+hisat2/scripts/make_hg38_allsnp.sh	66	${HISAT2_SNP_SCRIPT} genome.fa ${SNP_FILE}.gz genome	low	no
+hisat2/scripts/make_hg38_allsnp.sh	70	echo Running $CMD	low	no
+hisat2/scripts/make_hg38_allsnp.sh	71	if $CMD ; then	medium	yes
+hisat2/scripts/make_hg38_allsnp.sh	72	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_hg38_allsnp.sh	74	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_hg38_snp.sh	24	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_hg38_snp.sh	25	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_hg38_snp.sh	26	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_hg38_snp.sh	27	exit 1	low	no
+hisat2/scripts/make_hg38_snp.sh	29	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_hg38_snp.sh	30	return $?	low	no
+hisat2/scripts/make_hg38_snp.sh	32	wget $1	low	no
+hisat2/scripts/make_hg38_snp.sh	33	return $?	low	no
+hisat2/scripts/make_hg38_snp.sh	38	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_hg38_snp.sh	39	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_hg38_snp.sh	40	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_hg38_snp.sh	41	exit 1	low	no
+hisat2/scripts/make_hg38_snp.sh	48	"if [ ! -x ""$HISAT2_SNP_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_hg38_snp.sh	49	if ! which hisat2_extract_snps_haplotypes_UCSC.py ; then	medium	yes
+hisat2/scripts/make_hg38_snp.sh	50	"echo ""Could not find hisat2_extract_snps_haplotypes_UCSC.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_hg38_snp.sh	51	exit 1	low	no
+hisat2/scripts/make_hg38_snp.sh	57	rm -f genome.fa	low	no
+hisat2/scripts/make_hg38_snp.sh	58	"get ${UCSC_HG38_BASE}/$F || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_hg38_snp.sh	59	"tar xvzf $F || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_hg38_snp.sh	60	for i in {1..22}; do cat chroms/chr$i.fa >> genome.fa; done	medium	yes
+hisat2/scripts/make_hg38_snp.sh	61	cat chroms/chr[XYM].fa >> genome.fa	medium	yes
+hisat2/scripts/make_hg38_snp.sh	62	rm $F	low	no
+hisat2/scripts/make_hg38_snp.sh	64	if [ ! -f $SNP_FILE ] ; then	medium	yes
+hisat2/scripts/make_hg38_snp.sh	65	"get ${UCSC_COMMON_SNP}.gz || (echo ""Error getting ${UCSC_COMMON_SNP}"" && exit 1)"	medium	yes
+hisat2/scripts/make_hg38_snp.sh	66	${HISAT2_SNP_SCRIPT} genome.fa ${SNP_FILE}.gz genome	low	no
+hisat2/scripts/make_hg38_snp.sh	70	echo Running $CMD	low	no
+hisat2/scripts/make_hg38_snp.sh	71	if $CMD ; then	medium	yes
+hisat2/scripts/make_hg38_snp.sh	72	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_hg38_snp.sh	74	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_hg38_snp_tran.sh	20	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_hg38_snp_tran.sh	21	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_hg38_snp_tran.sh	22	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_hg38_snp_tran.sh	23	exit 1	low	no
+hisat2/scripts/make_hg38_snp_tran.sh	25	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_hg38_snp_tran.sh	26	return $?	low	no
+hisat2/scripts/make_hg38_snp_tran.sh	28	wget $1	low	no
+hisat2/scripts/make_hg38_snp_tran.sh	29	return $?	low	no
+hisat2/scripts/make_hg38_snp_tran.sh	34	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_hg38_snp_tran.sh	35	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_hg38_snp_tran.sh	36	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_hg38_snp_tran.sh	37	exit 1	low	no
+hisat2/scripts/make_hg38_snp_tran.sh	43	rm -f genome.fa	low	no
+hisat2/scripts/make_hg38_snp_tran.sh	44	"get ${UCSC_HG38_BASE}/$F || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_hg38_snp_tran.sh	45	"tar xvzfO $F > genome.fa || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_hg38_snp_tran.sh	46	rm $F	low	no
+hisat2/scripts/make_hg38_snp_tran.sh	49	echo Running $CMD	low	no
+hisat2/scripts/make_hg38_snp_tran.sh	50	if $CMD ; then	medium	yes
+hisat2/scripts/make_hg38_snp_tran.sh	51	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_hg38_snp_tran.sh	53	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_mm10.sh	20	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_mm10.sh	21	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_mm10.sh	22	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_mm10.sh	23	exit 1	low	no
+hisat2/scripts/make_mm10.sh	25	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_mm10.sh	26	return $?	low	no
+hisat2/scripts/make_mm10.sh	28	wget $1	low	no
+hisat2/scripts/make_mm10.sh	29	return $?	low	no
+hisat2/scripts/make_mm10.sh	34	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_mm10.sh	35	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_mm10.sh	36	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_mm10.sh	37	exit 1	low	no
+hisat2/scripts/make_mm10.sh	43	rm -f genome.fa	low	no
+hisat2/scripts/make_mm10.sh	44	"get ${UCSC_MM10_BASE}/$F || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_mm10.sh	45	"tar xvzfO $F > genome.fa || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_mm10.sh	46	rm $F	low	no
+hisat2/scripts/make_mm10.sh	49	echo Running $CMD	low	no
+hisat2/scripts/make_mm10.sh	50	if $CMD ; then	medium	yes
+hisat2/scripts/make_mm10.sh	51	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_mm10.sh	53	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_mm9.sh	63	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_mm9.sh	64	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_mm9.sh	65	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_mm9.sh	66	exit 1	low	no
+hisat2/scripts/make_mm9.sh	68	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_mm9.sh	69	return $?	low	no
+hisat2/scripts/make_mm9.sh	71	wget $1	low	no
+hisat2/scripts/make_mm9.sh	72	return $?	low	no
+hisat2/scripts/make_mm9.sh	77	"if [ ! -x ""$BOWTIE_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_mm9.sh	78	if ! which bowtie2-build ; then	medium	yes
+hisat2/scripts/make_mm9.sh	79	"echo ""Could not find bowtie2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_mm9.sh	80	exit 1	low	no
+hisat2/scripts/make_mm9.sh	87	for c in $CHRS_TO_INDEX ; do	medium	yes
+hisat2/scripts/make_mm9.sh	88	if [ ! -f ${c}.fa ] ; then	medium	yes
+hisat2/scripts/make_mm9.sh	90	"get ${UCSC_MM9_BASE}/$F || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_mm9.sh	91	"gunzip $F || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_mm9.sh	93	"[ -n ""$INPUTS"" ] && INPUTS=$INPUTS,${c}.fa"	medium	yes
+hisat2/scripts/make_mm9.sh	94	"[ -z ""$INPUTS"" ] && INPUTS=${c}.fa"	medium	yes
+hisat2/scripts/make_mm9.sh	98	echo Running $CMD	low	no
+hisat2/scripts/make_mm9.sh	99	if $CMD ; then	medium	yes
+hisat2/scripts/make_mm9.sh	100	"echo ""mm9 index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_mm9.sh	102	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_r64.sh	23	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_r64.sh	24	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_r64.sh	25	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_r64.sh	26	exit 1	low	no
+hisat2/scripts/make_r64.sh	28	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_r64.sh	29	return $?	low	no
+hisat2/scripts/make_r64.sh	31	wget $1	low	no
+hisat2/scripts/make_r64.sh	32	return $?	low	no
+hisat2/scripts/make_r64.sh	37	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_r64.sh	38	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_r64.sh	39	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_r64.sh	40	exit 1	low	no
+hisat2/scripts/make_r64.sh	46	rm -f genome.fa	low	no
+hisat2/scripts/make_r64.sh	48	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_r64.sh	49	"get ${ENSEMBL_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_r64.sh	50	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_r64.sh	51	mv $F genome.fa	low	no
+hisat2/scripts/make_r64.sh	55	echo Running $CMD	low	no
+hisat2/scripts/make_r64.sh	56	if $CMD ; then	medium	yes
+hisat2/scripts/make_r64.sh	57	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_r64.sh	59	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_r64_tran.sh	25	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_r64_tran.sh	26	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_r64_tran.sh	27	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_r64_tran.sh	28	exit 1	low	no
+hisat2/scripts/make_r64_tran.sh	30	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_r64_tran.sh	31	return $?	low	no
+hisat2/scripts/make_r64_tran.sh	33	wget $1	low	no
+hisat2/scripts/make_r64_tran.sh	34	return $?	low	no
+hisat2/scripts/make_r64_tran.sh	39	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_r64_tran.sh	40	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_r64_tran.sh	41	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_r64_tran.sh	42	exit 1	low	no
+hisat2/scripts/make_r64_tran.sh	49	"if [ ! -x ""$HISAT2_SS_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_r64_tran.sh	50	if ! which hisat2_extract_splice_sites.py ; then	medium	yes
+hisat2/scripts/make_r64_tran.sh	51	"echo ""Could not find hisat2_extract_splice_sites.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_r64_tran.sh	52	exit 1	low	no
+hisat2/scripts/make_r64_tran.sh	59	"if [ ! -x ""$HISAT2_EXON_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_r64_tran.sh	60	if ! which hisat2_extract_exons.py ; then	medium	yes
+hisat2/scripts/make_r64_tran.sh	61	"echo ""Could not find hisat2_extract_exons.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_r64_tran.sh	62	exit 1	low	no
+hisat2/scripts/make_r64_tran.sh	68	rm -f genome.fa	low	no
+hisat2/scripts/make_r64_tran.sh	70	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_r64_tran.sh	71	"get ${ENSEMBL_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_r64_tran.sh	72	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_r64_tran.sh	73	mv $F genome.fa	low	no
+hisat2/scripts/make_r64_tran.sh	76	if [ ! -f $GTF_FILE ] ; then	medium	yes
+hisat2/scripts/make_r64_tran.sh	77	"get ${ENSEMBL_GTF_BASE}/${GTF_FILE}.gz || (echo ""Error getting ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_r64_tran.sh	78	"gunzip ${GTF_FILE}.gz || (echo ""Error unzipping ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_r64_tran.sh	79	${HISAT2_SS_SCRIPT} ${GTF_FILE} > genome.ss	medium	yes
+hisat2/scripts/make_r64_tran.sh	80	${HISAT2_EXON_SCRIPT} ${GTF_FILE} > genome.exon	medium	yes
+hisat2/scripts/make_r64_tran.sh	84	echo Running $CMD	low	no
+hisat2/scripts/make_r64_tran.sh	85	if $CMD ; then	medium	yes
+hisat2/scripts/make_r64_tran.sh	86	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_r64_tran.sh	88	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_rn4.sh	20	while [ $i -lt 21 ] ; do	medium	yes
+hisat2/scripts/make_rn4.sh	56	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_rn4.sh	57	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_rn4.sh	58	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_rn4.sh	59	exit 1	low	no
+hisat2/scripts/make_rn4.sh	61	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_rn4.sh	62	return $?	low	no
+hisat2/scripts/make_rn4.sh	64	wget $1	low	no
+hisat2/scripts/make_rn4.sh	65	return $?	low	no
+hisat2/scripts/make_rn4.sh	70	"if [ ! -x ""$BOWTIE_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_rn4.sh	71	if ! which bowtie2-build ; then	medium	yes
+hisat2/scripts/make_rn4.sh	72	"echo ""Could not find bowtie2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_rn4.sh	73	exit 1	low	no
+hisat2/scripts/make_rn4.sh	80	for c in $CHRS_TO_INDEX ; do	medium	yes
+hisat2/scripts/make_rn4.sh	81	if [ ! -f ${c}.fa ] ; then	medium	yes
+hisat2/scripts/make_rn4.sh	83	"get ${RN4_BASE}/$F || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_rn4.sh	84	"gunzip $F || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_rn4.sh	86	"[ -n ""$INPUTS"" ] && INPUTS=$INPUTS,${c}.fa"	medium	yes
+hisat2/scripts/make_rn4.sh	87	"[ -z ""$INPUTS"" ] && INPUTS=${c}.fa"	medium	yes
+hisat2/scripts/make_rn4.sh	91	echo Running $CMD	low	no
+hisat2/scripts/make_rn4.sh	92	if $CMD ; then	medium	yes
+hisat2/scripts/make_rn4.sh	93	"echo ""rn4 index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_rn4.sh	95	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_rn6.sh	23	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_rn6.sh	24	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_rn6.sh	25	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_rn6.sh	26	exit 1	low	no
+hisat2/scripts/make_rn6.sh	28	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_rn6.sh	29	return $?	low	no
+hisat2/scripts/make_rn6.sh	31	wget $1	low	no
+hisat2/scripts/make_rn6.sh	32	return $?	low	no
+hisat2/scripts/make_rn6.sh	37	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_rn6.sh	38	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_rn6.sh	39	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_rn6.sh	40	exit 1	low	no
+hisat2/scripts/make_rn6.sh	46	rm -f genome.fa	low	no
+hisat2/scripts/make_rn6.sh	47	"get ${RN6_BASE}/$F || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_rn6.sh	48	"gzip -cd $F > genome.fa || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_rn6.sh	49	rm $F	low	no
+hisat2/scripts/make_rn6.sh	52	echo Running $CMD	low	no
+hisat2/scripts/make_rn6.sh	53	if $CMD ; then	medium	yes
+hisat2/scripts/make_rn6.sh	54	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_rn6.sh	56	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_rnor6.sh	23	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_rnor6.sh	24	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_rnor6.sh	25	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_rnor6.sh	26	exit 1	low	no
+hisat2/scripts/make_rnor6.sh	28	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_rnor6.sh	29	return $?	low	no
+hisat2/scripts/make_rnor6.sh	31	wget $1	low	no
+hisat2/scripts/make_rnor6.sh	32	return $?	low	no
+hisat2/scripts/make_rnor6.sh	37	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_rnor6.sh	38	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_rnor6.sh	39	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_rnor6.sh	40	exit 1	low	no
+hisat2/scripts/make_rnor6.sh	46	rm -f genome.fa	low	no
+hisat2/scripts/make_rnor6.sh	48	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_rnor6.sh	49	"get ${ENSEMBL_RNOR6_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_rnor6.sh	50	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_rnor6.sh	51	mv $F genome.fa	low	no
+hisat2/scripts/make_rnor6.sh	55	echo Running $CMD	low	no
+hisat2/scripts/make_rnor6.sh	56	if $CMD ; then	medium	yes
+hisat2/scripts/make_rnor6.sh	57	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_rnor6.sh	59	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	25	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	26	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	27	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_rnor6_tran.sh	28	exit 1	low	no
+hisat2/scripts/make_rnor6_tran.sh	30	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_rnor6_tran.sh	31	return $?	low	no
+hisat2/scripts/make_rnor6_tran.sh	33	wget $1	low	no
+hisat2/scripts/make_rnor6_tran.sh	34	return $?	low	no
+hisat2/scripts/make_rnor6_tran.sh	39	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	40	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	41	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_rnor6_tran.sh	42	exit 1	low	no
+hisat2/scripts/make_rnor6_tran.sh	49	"if [ ! -x ""$HISAT2_SS_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	50	if ! which hisat2_extract_splice_sites.py ; then	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	51	"echo ""Could not find hisat2_extract_splice_sites.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_rnor6_tran.sh	52	exit 1	low	no
+hisat2/scripts/make_rnor6_tran.sh	59	"if [ ! -x ""$HISAT2_EXON_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	60	if ! which hisat2_extract_exons.py ; then	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	61	"echo ""Could not find hisat2_extract_exons.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_rnor6_tran.sh	62	exit 1	low	no
+hisat2/scripts/make_rnor6_tran.sh	68	rm -f genome.fa	low	no
+hisat2/scripts/make_rnor6_tran.sh	70	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	71	"get ${ENSEMBL_RNOR6_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	72	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	73	mv $F genome.fa	low	no
+hisat2/scripts/make_rnor6_tran.sh	76	if [ ! -f $GTF_FILE ] ; then	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	77	"get ${ENSEMBL_RNOR6_GTF_BASE}/${GTF_FILE}.gz || (echo ""Error getting ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	78	"gunzip ${GTF_FILE}.gz || (echo ""Error unzipping ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	79	${HISAT2_SS_SCRIPT} ${GTF_FILE} > genome.ss	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	80	${HISAT2_EXON_SCRIPT} ${GTF_FILE} > genome.exon	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	84	echo Running $CMD	low	no
+hisat2/scripts/make_rnor6_tran.sh	85	if $CMD ; then	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	86	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_rnor6_tran.sh	88	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_sc3.sh	8	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_sc3.sh	9	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_sc3.sh	10	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_sc3.sh	11	exit 1	low	no
+hisat2/scripts/make_sc3.sh	13	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_sc3.sh	14	return $?	low	no
+hisat2/scripts/make_sc3.sh	16	wget $1	low	no
+hisat2/scripts/make_sc3.sh	17	return $?	low	no
+hisat2/scripts/make_sc3.sh	22	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_sc3.sh	23	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_sc3.sh	24	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_sc3.sh	25	exit 1	low	no
+hisat2/scripts/make_sc3.sh	31	rm -f genome.fa	low	no
+hisat2/scripts/make_sc3.sh	32	"get ${SC3_BASE}/$F || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_sc3.sh	33	"tar xvzfO $F > genome.fa || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_sc3.sh	34	rm $F	low	no
+hisat2/scripts/make_sc3.sh	37	echo Running $CMD	low	no
+hisat2/scripts/make_sc3.sh	38	if $CMD ; then	medium	yes
+hisat2/scripts/make_sc3.sh	39	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_sc3.sh	41	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_wbcel235.sh	23	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_wbcel235.sh	24	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_wbcel235.sh	25	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_wbcel235.sh	26	exit 1	low	no
+hisat2/scripts/make_wbcel235.sh	28	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_wbcel235.sh	29	return $?	low	no
+hisat2/scripts/make_wbcel235.sh	31	wget $1	low	no
+hisat2/scripts/make_wbcel235.sh	32	return $?	low	no
+hisat2/scripts/make_wbcel235.sh	37	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_wbcel235.sh	38	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_wbcel235.sh	39	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_wbcel235.sh	40	exit 1	low	no
+hisat2/scripts/make_wbcel235.sh	46	rm -f genome.fa	low	no
+hisat2/scripts/make_wbcel235.sh	48	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_wbcel235.sh	49	"get ${ENSEMBL_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_wbcel235.sh	50	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_wbcel235.sh	51	mv $F genome.fa	low	no
+hisat2/scripts/make_wbcel235.sh	55	echo Running $CMD	low	no
+hisat2/scripts/make_wbcel235.sh	56	if $CMD ; then	medium	yes
+hisat2/scripts/make_wbcel235.sh	57	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_wbcel235.sh	59	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	25	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	26	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	27	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_wbcel235_tran.sh	28	exit 1	low	no
+hisat2/scripts/make_wbcel235_tran.sh	30	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_wbcel235_tran.sh	31	return $?	low	no
+hisat2/scripts/make_wbcel235_tran.sh	33	wget $1	low	no
+hisat2/scripts/make_wbcel235_tran.sh	34	return $?	low	no
+hisat2/scripts/make_wbcel235_tran.sh	39	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	40	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	41	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_wbcel235_tran.sh	42	exit 1	low	no
+hisat2/scripts/make_wbcel235_tran.sh	49	"if [ ! -x ""$HISAT2_SS_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	50	if ! which hisat2_extract_splice_sites.py ; then	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	51	"echo ""Could not find hisat2_extract_splice_sites.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_wbcel235_tran.sh	52	exit 1	low	no
+hisat2/scripts/make_wbcel235_tran.sh	59	"if [ ! -x ""$HISAT2_EXON_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	60	if ! which hisat2_extract_exons.py ; then	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	61	"echo ""Could not find hisat2_extract_exons.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_wbcel235_tran.sh	62	exit 1	low	no
+hisat2/scripts/make_wbcel235_tran.sh	68	rm -f genome.fa	low	no
+hisat2/scripts/make_wbcel235_tran.sh	70	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	71	"get ${ENSEMBL_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	72	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	73	mv $F genome.fa	low	no
+hisat2/scripts/make_wbcel235_tran.sh	76	if [ ! -f $GTF_FILE ] ; then	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	77	"get ${ENSEMBL_GTF_BASE}/${GTF_FILE}.gz || (echo ""Error getting ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	78	"gunzip ${GTF_FILE}.gz || (echo ""Error unzipping ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	79	${HISAT2_SS_SCRIPT} ${GTF_FILE} > genome.ss	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	80	${HISAT2_EXON_SCRIPT} ${GTF_FILE} > genome.exon	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	84	echo Running $CMD	low	no
+hisat2/scripts/make_wbcel235_tran.sh	85	if $CMD ; then	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	86	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_wbcel235_tran.sh	88	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	27	if ! wget --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	28	if ! curl --version >/dev/null 2>/dev/null ; then	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	29	"echo ""Please install wget or curl somewhere in your PATH"""	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	30	exit 1	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	32	curl -o `basename $1` $1	high	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	33	return $?	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	35	wget $1	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	36	return $?	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	41	"if [ ! -x ""$HISAT2_BUILD_EXE"" ] ; then"	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	42	if ! which hisat2-build ; then	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	43	"echo ""Could not find hisat2-build in current directory or in PATH"""	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	44	exit 1	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	51	"if [ ! -x ""$HISAT2_VCF_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	52	if ! which hisat2_extract_snps_haplotypes_VCF.py ; then	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	53	"echo ""Could not find hisat2_extract_snps_haplotypes_VCF.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	54	exit 1	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	61	"if [ ! -x ""$HISAT2_SS_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	62	if ! which hisat2_extract_splice_sites.py ; then	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	63	"echo ""Could not find hisat2_extract_splice_sites.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	64	exit 1	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	71	"if [ ! -x ""$HISAT2_EXON_SCRIPT"" ] ; then"	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	72	if ! which hisat2_extract_exons.py ; then	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	73	"echo ""Could not find hisat2_extract_exons.py in current directory or in PATH"""	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	74	exit 1	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	80	rm -f genome.fa	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	82	if [ ! -f $F ] ; then	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	83	"get ${ENSEMBL_DNA_BASE}/$F.gz || (echo ""Error getting $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	84	"gunzip $F.gz || (echo ""Error unzipping $F"" && exit 1)"	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	85	mv $F genome.fa	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	86	"get ${ERCC_FTP} || (echo ""Error getting ${ERCC_FILE}.zip"" && exit 1)"	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	87	unzip ${ERCC_FILE}.zip	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	88	cat ${ERCC_FILE}.fa >> genome.fa	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	91	if [ ! -f $GTF_FILE ] ; then	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	92	"get ${ENSEMBL_GTF_BASE}/${GTF_FILE}.gz || (echo ""Error getting ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	93	"gunzip ${GTF_FILE}.gz || (echo ""Error unzipping ${GTF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	94	cat ${ERCC_FILE}.gtf >> ${GTF_FILE}	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	95	${HISAT2_SS_SCRIPT} ${GTF_FILE} > genome.ss	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	96	${HISAT2_EXON_SCRIPT} ${GTF_FILE} > genome.exon	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	99	if [ ! -f $VCF_FILE ] ; then	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	100	"get ${ENSEMBL_VCF_BASE}/${VCF_FILE} || (echo ""Error getting ${ENSEMBL_VCF_BASE}/${VCF_FILE}"" && exit 1)"	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	101	${HISAT2_VCF_SCRIPT} --non-rs genome.fa ${VCF_FILE} genome	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	105	echo Running $CMD	low	no
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	106	if $CMD ; then	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	107	"echo ""genome index built; you may remove fasta files"""	medium	yes
+hisat2/scripts/make_zm3_snp_tran_ercc.sh	109	"echo ""Index building failed; see error message"""	medium	yes
+hisat2/scripts/sim/run.sh	23	shift	low	no
+hisat2/scripts/sim/run.sh	24	make -j $CPUS bowtie2-align bowtie2-align-debug bowtie2-build bowtie2-build-debug && perl scripts/sim/run.pl --bowtie2=./bowtie2-align --bowtie2-debug=./bowtie2-align-debug --bowtie2-build=./bowtie2-build --bowtie2-build-debug=./bowtie2-...	medium	yes
+hisat2/scripts/sim/unit.sh	23	for i in `ls $d/*.pm` ; do echo $i ; perl $i --test ; done	high	yes
+hisat2/scripts/test/simple_tests.sh	24	make $* bowtie2-align bowtie2-align-debug bowtie2-build bowtie2-build-debug && perl scripts/test/simple_tests.pl --bowtie2=./bowtie2 --bowtie2-build=./bowtie2-build-debug	medium	yes
+setup.sh	28	"while getopts ""hbrx:"" opt; do"	medium	yes
+setup.sh	29	"case ""$opt"" in"	low	no
+setup.sh	30	h)	low	no
+setup.sh	31	"echo ""USAGE: setup.sh -hrb"""	low	no
+setup.sh	32	"echo "" -h : Show this help screen"""	low	no
+setup.sh	33	"echo "" -b : Ommit adding PATH to .bashrc or .bash_profile file (Defualt - False)"""	low	no
+setup.sh	34	"echo "" -r : Download the base references for HISAT-genotype to default folder (Default - False)"""	low	no
+setup.sh	35	"echo "" -x : Download base references for HISAT-genotype to folder of choice"""	low	no
+setup.sh	36	exit 0	low	no
+setup.sh	37	;;	medium	yes
+setup.sh	38	b) OMMIT_BASH=YES	low	no
+setup.sh	39	;;	medium	yes
+setup.sh	40	r) GET_REF=YES	low	no
+setup.sh	42	;;	medium	yes
+setup.sh	43	x) GET_REF=YES	low	no
+setup.sh	45	;;	medium	yes
+setup.sh	49	shift $((OPTIND-1))	medium	yes
+setup.sh	50	"[ ""${1:-}"" = ""--"" ] && shift"	medium	yes
+setup.sh	53	"echo ""Adding to $1 and sourcing"""	low	no
+setup.sh	54	"echo ""export PATH=$HG_DIR:$HG_DIR/hisat2:\$PATH"" >> $1"	medium	yes
+setup.sh	55	"echo ""export PYTHONPATH=$HG_DIR/hisatgenotype_modules:\$PYTHONPATH"" >> $1"	medium	yes
+setup.sh	56	source $1	low	no
+setup.sh	66	"echo ""Setting up HISAT2"""	low	no
+setup.sh	68	cd hisat2	low	no
+setup.sh	70	if ! command -v hisat2 &> /dev/null; then	medium	yes
+setup.sh	71	"if test ! -f ""$BUILT""; then"	medium	yes
+setup.sh	72	"echo ""> No HISAT2 found on system"""	medium	yes
+setup.sh	73	"if test ! -f ""$DOWNLOADED""; then"	medium	yes
+setup.sh	74	"echo ""> Gathering Module"""	medium	yes
+setup.sh	75	git submodule init	low	no
+setup.sh	76	git submodule update	low	no
+setup.sh	78	"echo ""> Initiating Build"""	medium	yes
+setup.sh	79	make	low	no
+setup.sh	82	cd ../	low	no
+setup.sh	85	"if [ ""$OMMIT_BASH"" == ""NO"" ]; then"	medium	yes
+setup.sh	86	"if test -f ""$BASHRC""; then"	medium	yes
+setup.sh	87	"add_to_bash ""$BASHRC"""	low	no
+setup.sh	88	"elif test -f ""$BASH_PROFILE""; then"	medium	yes
+setup.sh	89	"add_to_bash ""$BASH_PROFILE"""	low	no
+setup.sh	91	"add_to_bash ""$BASHRC"""	low	no
+setup.sh	96	"if [ ""$GET_REF"" == ""YES"" ]; then"	medium	yes
+setup.sh	97	if ! command -v hisat2 &> /dev/null; then	medium	yes
+setup.sh	98	"echo ""Cannot Build Indicies without HISAT2"""	low	no
+setup.sh	99	exit 1	low	no
+setup.sh	102	"if [ ""$OUTFILE"" != ""indicies"" ]; then"	medium	yes
+setup.sh	103	echo $OUTFILE > hg_ix.link	medium	yes
+setup.sh	106	mkdir $OUTFILE	low	no
+setup.sh	107	cd $OUTFILE	low	no
+setup.sh	110	wget ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat-genotype/data/genotype_genome_20180128.tar.gz	low	no
+setup.sh	111	tar xvzf genotype_genome_20180128.tar.gz	low	no
+setup.sh	112	rm genotype_genome_20180128.tar.gz	low	no
+setup.sh	115	wget ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat2/data/grch38.tar.gz	low	no
+setup.sh	116	tar xvzf grch38.tar.gz	low	no
+setup.sh	117	rm grch38.tar.gz	low	no
+setup.sh	118	hisat2-inspect grch38/genome > genome.fa	medium	yes
+setup.sh	119	samtools faidx genome.fa	low	no
+setup.sh	122	git clone https://github.com/DaehwanKimLab/hisatgenotype_db.git	low	no
+setup.sh	123	cd -	low	no
