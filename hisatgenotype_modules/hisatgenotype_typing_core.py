@@ -41,8 +41,7 @@ from . import hisatgenotype_validation_check as validation_check
 """ Flag to turn on file debugging to run sanity checks """
 
 # Needed to check for strings and as compatability with python2
-if not hasattr(__builtins__, "basestring"):
-    basestring = (str, bytes)
+STRING_TYPES = (str, bytes)
 
 # --------------------------------------------------------------------------- #
 # Base functions for handling variants                                        #
@@ -2306,7 +2305,7 @@ def genotyping_locus(base_fname,
                      out_dir,
                      output_allele_counts,
                      debug_instr):
-    assert isinstance(base_fname, basestring)
+    assert isinstance(base_fname, STRING_TYPES)
     assert not ',' in base_fname
     assert os.path.exists(ix_dir)
 

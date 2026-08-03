@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import importlib
+import pkgutil
 import json
 import os
 import subprocess
@@ -12,20 +14,35 @@ import unittest
 from pathlib import Path
 
 
-RUNTIME_MODULES = (
+PACKAGE_NAMES = (
     "hisatgenotype_modules",
-    "hisatgenotype_modules._settings",
-    "hisatgenotype_modules._version",
-    "hisatgenotype_modules.cli",
-    "hisatgenotype_modules.toolkit_cli",
-    "hisatgenotype_modules.hisatgenotype_args",
-    "hisatgenotype_modules.hisatgenotype_assembly_graph",
-    "hisatgenotype_modules.hisatgenotype_typing_common",
-    "hisatgenotype_modules.hisatgenotype_typing_core",
-    "hisatgenotype_modules.hisatgenotype_typing_process",
-    "hisatgenotype_modules.hisatgenotype_validation_check",
     "hisatgenotype_tools",
 )
+
+
+def discover_runtime_modules() -> tuple[str, ...]:
+    """Discover every directly packaged runtime module."""
+
+    module_names: set[str] = set()
+
+    for package_name in PACKAGE_NAMES:
+        package = importlib.import_module(
+            package_name
+        )
+
+        module_names.add(package_name)
+
+        for module_info in pkgutil.iter_modules(
+            package.__path__,
+            prefix=f"{package.__name__}.",
+        ):
+            module_names.add(module_info.name)
+
+    return tuple(sorted(module_names))
+
+
+RUNTIME_MODULES = discover_runtime_modules()
+
 
 
 CHILD_SCRIPT = textwrap.dedent(

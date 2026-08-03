@@ -19,6 +19,7 @@
 # along with HISAT-genotype.  If not, see <http://www.gnu.org/licenses/>.     #
 # --------------------------------------------------------------------------- #
 
+import importlib
 import os
 import sys
 import subprocess
@@ -28,11 +29,30 @@ from copy import deepcopy
 from argparse import ArgumentParser, FileType
 from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
 from hisatgenotype_modules import hisatgenotype_args as arguments
-try:
-    import openpyxl
-except ImportError:
-    print("Error: please install openpyxl by running 'pip install openpyxl'.", file=sys.stderr)
-    sys.exit(1)
+
+
+_OPENPYXL_MODULE = None
+
+
+def _require_openpyxl():
+    """Import openpyxl only when spreadsheet support is used."""
+
+    global _OPENPYXL_MODULE
+
+    if _OPENPYXL_MODULE is None:
+        try:
+            _OPENPYXL_MODULE = importlib.import_module(
+                "openpyxl"
+            )
+        except ImportError:
+            print(
+                "Error: please install openpyxl by running "
+                "'pip install openpyxl'.",
+                file=sys.stderr,
+            )
+            raise SystemExit(1)
+
+    return _OPENPYXL_MODULE
 
 # --------------------------------------------------------------------------- #
 # Global settings                                                             #
@@ -411,7 +431,7 @@ def extract_msa(base_dname,
     # Load allele frequency information
     allele_freq = {}
     if min_freq > 0.0:
-        excel = openpyxl.load_workbook("hisatgenotype_db/CODIS/"\
+        excel = _require_openpyxl().load_workbook("hisatgenotype_db/CODIS/"\
                                          "NIST-US1036-AlleleFrequencies.xlsx")
         sheet = excel.get_sheet_by_name(u'All data, n=1036')
         for col in range(2, 100):

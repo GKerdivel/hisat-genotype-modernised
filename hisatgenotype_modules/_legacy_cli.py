@@ -53,11 +53,35 @@ class Namespace:
         return self.__dict__ == other.__dict__
 
 """ Initialize Global lock for use with multithread processes """
-def init(l):
-    global lock
-    lock = l
+def init(process_lock):
+    """Install the shared lock in a worker process."""
 
-l = multiprocessing.Lock()
+    global lock
+    lock = process_lock
+
+
+_process_lock = None
+
+
+def _get_process_lock():
+    """Create the process lock only when multiprocessing is used."""
+
+    global _process_lock
+
+    if _process_lock is None:
+        _process_lock = multiprocessing.Lock()
+
+    return _process_lock
+
+
+def _create_process_pool(processes):
+    """Create a worker pool using the module's shared lock."""
+
+    return multiprocessing.Pool(
+        int(processes),
+        initializer=init,
+        initargs=(_get_process_lock(),),
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -88,7 +112,7 @@ def run_vars(base_fname,
                 continue
             base_fname.append(database.lower())
 
-    pool = multiprocessing.Pool(int(threads), initializer=init, initargs=(l,))
+    pool = _create_process_pool(threads)
     for base in base_fname:
         err = pool.apply_async(extract_vars, 
                                args=(base,
@@ -513,9 +537,7 @@ def typing_process(args):
                                               block_size,
                                               args.verbose)
             else:
-                pool = multiprocessing.Pool(int(args.threads), 
-                                            initializer=init, 
-                                            initargs=(l,))
+                pool = _create_process_pool(args.threads)
                 for bam_file in alignment_fnames:
                     err = pool.apply_async(extract_bam,
                                            args = (fq_fname_base,
@@ -610,9 +632,7 @@ def typing_process(args):
                              debug)
     else:
         log = {} # build log to capture errors
-        pool = multiprocessing.Pool(int(args.threads), 
-                                    initializer=init, 
-                                    initargs=(l,))
+        pool = _create_process_pool(args.threads)
         for base, file_list in fq_fname_base.items():
             for fname in file_list:
                 entry = base # naming for log

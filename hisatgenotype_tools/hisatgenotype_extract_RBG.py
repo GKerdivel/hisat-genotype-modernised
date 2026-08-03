@@ -23,7 +23,7 @@ import sys
 import os
 import subprocess
 import re
-import urllib2
+from urllib import request as urllib2
 import xml.etree.ElementTree as etree
 from multiprocessing import Pool
 from argparse import ArgumentParser, FileType

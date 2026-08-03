@@ -33,10 +33,8 @@ from argparse import ArgumentParser, FileType
 # --------------------------------------------------------------------------- #
 # Set global variables and types                                              #
 # --------------------------------------------------------------------------- #
-if not hasattr(__builtins__, "basestring"):
-    basestring = (str, bytes)
+STRING_TYPES = (str, bytes)
 
-global gene_names
 gene_names = ['cyp1a1','cyp1a2','cyp1b1','cyp2a6',
               'cyp2a13','cyp2b6','cyp2c8','cyp2c9',
               'cyp2c19','cyp2d6','cyp2e1','cyp2f1',
@@ -171,7 +169,7 @@ def download_CYP(verbose):
                 except:
                     varInfo = filter(lambda a: a != 'None', varInfo)
                 
-            if isinstance(alleleName, basestring):
+            if isinstance(alleleName, STRING_TYPES):
                 print(str(alleleName) + "\t" + ','.join(varInfo), 
                       file=cyp_file)
             
@@ -718,7 +716,6 @@ def build_msf_files():
         makeMSF(gene_name, oSetPos, oSetNeg)
 
 ''' Check MSF files against variants files '''
-global incorrect_msf_entries
 incorrect_msf_entries = []
 
 def create_inv_map(seq):
@@ -1136,4 +1133,5 @@ def extract_var_from_blast(cyp_blast_fname):
     return blastn_var_list
 
 """ Run Main script """
-extract_cyp_data()
+if __name__ == "__main__":
+    extract_cyp_data()

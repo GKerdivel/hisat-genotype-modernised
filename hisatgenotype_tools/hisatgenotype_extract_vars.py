@@ -29,11 +29,35 @@ from hisatgenotype_modules.hisatgenotype_typing_process import extract_vars
 from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
 from hisatgenotype_modules import hisatgenotype_args as arguments
 
-def init(l):
-    global lock
-    lock = l
+def init(process_lock):
+    """Install the shared lock in a worker process."""
 
-l = multiprocessing.Lock()
+    global lock
+    lock = process_lock
+
+
+_process_lock = None
+
+
+def _get_process_lock():
+    """Create the process lock only when multiprocessing is used."""
+
+    global _process_lock
+
+    if _process_lock is None:
+        _process_lock = multiprocessing.Lock()
+
+    return _process_lock
+
+
+def _create_process_pool(processes):
+    """Create a worker pool using the module's shared lock."""
+
+    return multiprocessing.Pool(
+        int(processes),
+        initializer=init,
+        initargs=(_get_process_lock(),),
+    )
 
 # --------------------------------------------------------------------------- #
 # This is the Wrapper script that runs the processing code found in           #
@@ -74,7 +98,7 @@ if __name__ == '__main__':
     else:
         base_fname = args.base_fname.lower().split(',')
 
-    pool = multiprocessing.Pool(int(args.threads), initializer=init, initargs=(l,))
+    pool = _create_process_pool(args.threads)
     for base in base_fname:
         if base.find('/') != -1:
             elems = base.split('/')
