@@ -29,6 +29,17 @@ import inspect
 import operator
 import glob
 from argparse import ArgumentParser, FileType
+from pathlib import Path
+
+def _mkdir_compat(path):
+    """Create a directory while preserving ignored mkdir failures."""
+
+    try:
+        Path(path).mkdir()
+    except OSError:
+        return False
+
+    return True
 
 # --------------------------------------------------------------------------- #
 # Set global variables and types                                              #
@@ -80,7 +91,7 @@ def download_CYP(verbose):
     # Original list had duplicate urls, removes duplicates
     cyp_urls = set(cyp_urls)
 
-    os.system('mkdir cyp_var_files')
+    _mkdir_compat("cyp_var_files")
     for cyp_url in cyp_urls:
         cyp_gene_name = cyp_url.split('/')[-1]
         cyp_gene_name = cyp_gene_name.split('.')[0]
@@ -691,7 +702,7 @@ def makeMSF(gene_name, oSetPos, oSetNeg):
     msfFile.close()
 
 def build_msf_files():
-    os.system('mkdir cyp_msf')
+    _mkdir_compat("cyp_msf")
 
     oSetPos      = 0
     oSetNeg      = 0
@@ -1037,7 +1048,7 @@ def writeGenFasta(gene_name,
     print('%s_gen.fasta completed' % gene_name)
 
 def build_gen_fasta_files():
-    os.system('mkdir gen_fasta')
+    _mkdir_compat("gen_fasta")
 
     print("\nBuilding alleles sequence fasta files:")
     for gene_name in gene_names:
