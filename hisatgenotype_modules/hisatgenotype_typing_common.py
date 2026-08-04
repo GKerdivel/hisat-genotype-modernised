@@ -32,6 +32,31 @@ from copy import deepcopy
 from datetime import datetime
 from . import hisatgenotype_typing_process as typing_process
 from . import hisatgenotype_validation_check as validation_check
+import shutil
+from pathlib import Path
+
+
+def _move_path_compat(source, destination):
+    """Move a path while preserving ignored command failures."""
+
+    try:
+        shutil.move(str(source), str(destination))
+    except (OSError, shutil.Error):
+        return False
+
+    return True
+
+
+def _remove_file_compat(path):
+    """Remove a file while preserving ignored command failures."""
+
+    try:
+        Path(path).unlink()
+    except OSError:
+        return False
+
+    return True
+
 
 """ Flag to turn on file debugging to run sanity checks """
 
@@ -521,7 +546,7 @@ def download_genotype_genome(destination):
 def clone_hisatgenotype_database(destination):
     if not os.path.exists("%s/hisatgenotype_db" % destination):
         os.system("git clone https://github.com/DaehwanKimLab/hisatgenotype_db.git")
-        os.system("mv hisatgenotype_db %s" % destination)
+        _move_path_compat("hisatgenotype_db", destination)
 
 """ Extracts a database if it doesn't exsist """
 """ Will set minimum variant frequency to 0.1 for HLA and leftshift to codis """
@@ -1048,7 +1073,7 @@ def align_reads(aligner,
                                      stderr=open("/dev/null", 'w'))
     bamindex_proc.communicate()
 
-    os.system("rm %s" % (out_fname + ".unsorted"))
+    _remove_file_compat(out_fname + ".unsorted")
 
 """ HISAT-genotype's mpileup """
 def get_mpileup(alignview_cmd,
