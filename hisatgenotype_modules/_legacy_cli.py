@@ -35,6 +35,7 @@ from datetime import datetime, date, time
 from argparse import ArgumentParser, FileType
 from .hisatgenotype_typing_core import genotyping_locus
 from .hisatgenotype_typing_process import extract_reads, extract_vars
+from ._command_runner import spawn_command
 
 # --------------------------------------------------------------------------- #
 # Auxillary functions for wraper script                                       #
@@ -171,20 +172,23 @@ def reads_from_bam(bam_fname,
         read_fnames = [out_read_dname + "/" + read_base_fname + "-extracted.fq.gz"]
 
     if paired:
-        gzip1_proc = subprocess.Popen(["gzip"],
+        gzip1_proc = spawn_command(["gzip"],
                                       stdin=subprocess.PIPE,
                                       stdout=open(read_fnames[0], 'w'),
-                                      stderr=open("/dev/null", 'w'))
+                                      stderr=open("/dev/null", 'w'),
+                         text=True)
 
-        gzip2_proc = subprocess.Popen(["gzip"],
+        gzip2_proc = spawn_command(["gzip"],
                                       stdin=subprocess.PIPE,
                                       stdout=open(read_fnames[1], 'w'),
-                                      stderr=open("/dev/null", 'w'))
+                                      stderr=open("/dev/null", 'w'),
+                         text=True)
     else:
-        gzip1_proc = subprocess.Popen(["gzip"],
+        gzip1_proc = spawn_command(["gzip"],
                                       stdin=subprocess.PIPE,
                                       stdout=open(read_fnames[0], 'w'),
-                                      stderr=open("/dev/null", 'w'))
+                                      stderr=open("/dev/null", 'w'),
+                         text=True)
 
     def write_read(gzip_proc, read_name, seq, qual):
         if fastq:

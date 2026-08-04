@@ -35,7 +35,7 @@ TARGETS = (
         function_name="reads_from_bam",
         gzip_calls=3,
         stdin_closes=2,
-        text_mode=False,
+        text_mode=True,
     ),
     Target(
         filename=(
@@ -55,7 +55,7 @@ TARGETS = (
         function_name="extract_reads",
         gzip_calls=3,
         stdin_closes=2,
-        text_mode=False,
+        text_mode=True,
     ),
 )
 
@@ -522,18 +522,10 @@ class GzipStreamContractTests(unittest.TestCase):
                 for call in gzip_calls(function)
             }
 
-            if target.filename.endswith(
-                "hisatgenotype_typing_process.py"
-            ):
-                self.assertEqual(
-                    apis,
-                    {"spawn_command"},
-                )
-            else:
-                self.assertEqual(
-                    apis,
-                    {"subprocess.Popen"},
-                )
+            self.assertEqual(
+                apis,
+                {"spawn_command"},
+            )
 
     def test_text_mode_matches_historical_split(
         self,
@@ -575,6 +567,98 @@ class GzipStreamContractTests(unittest.TestCase):
                     )
 
                     self.assertIsNone(text)
+
+    def test_legacy_write_helpers_send_text_strings(
+        self,
+    ) -> None:
+        legacy_targets = [
+            target
+            for target in TARGETS
+            if not target.filename.endswith(
+                "hisatgenotype_typing_process.py"
+            )
+        ]
+
+        self.assertEqual(
+            len(legacy_targets),
+            2,
+        )
+
+        for target in legacy_targets:
+            _, function = find_target_function(
+                target
+            )
+
+            helper_functions = [
+                node
+                for node in ast.walk(function)
+                if isinstance(
+                    node,
+                    ast.FunctionDef,
+                )
+                and node.name == "write_read"
+            ]
+
+            self.assertEqual(
+                len(helper_functions),
+                1,
+                (
+                    "Expected one nested write_read "
+                    f"helper in {target.filename}"
+                ),
+            )
+
+            write_arguments = []
+
+            for node in ast.walk(
+                helper_functions[0]
+            ):
+                if not isinstance(
+                    node,
+                    ast.Call,
+                ):
+                    continue
+
+                if not (
+                    isinstance(
+                        node.func,
+                        ast.Attribute,
+                    )
+                    and node.func.attr == "write"
+                    and node.args
+                ):
+                    continue
+
+                write_arguments.append(
+                    node.args[0]
+                )
+
+            self.assertGreater(
+                len(write_arguments),
+                0,
+            )
+
+            for argument in write_arguments:
+                self.assertIsInstance(
+                    argument,
+                    (
+                        ast.Constant,
+                        ast.BinOp,
+                    ),
+                    (
+                        "Historical gzip helpers must "
+                        "write text expressions."
+                    ),
+                )
+
+                if isinstance(
+                    argument,
+                    ast.Constant,
+                ):
+                    self.assertIsInstance(
+                        argument.value,
+                        str,
+                    )
 
     def test_stdin_close_structure_is_preserved(
         self,

@@ -29,6 +29,7 @@ import math
 from datetime import datetime, date, time
 from argparse import ArgumentParser, FileType
 from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
+from hisatgenotype_modules._command_runner import spawn_command
 
 
 # --------------------------------------------------------------------------- #
@@ -136,20 +137,23 @@ def extract_reads(bam_fname,
         read_fnames = [out_read_dname + "/" + read_base_fname + ".fq.gz"]
 
     if paired:
-        gzip1_proc = subprocess.Popen(["gzip"],
+        gzip1_proc = spawn_command(["gzip"],
                                       stdin=subprocess.PIPE,
                                       stdout=open(read_fnames[0], 'w'),
-                                      stderr=open("/dev/null", 'w'))
+                                      stderr=open("/dev/null", 'w'),
+                         text=True)
 
-        gzip2_proc = subprocess.Popen(["gzip"],
+        gzip2_proc = spawn_command(["gzip"],
                                       stdin=subprocess.PIPE,
                                       stdout=open(read_fnames[1], 'w'),
-                                      stderr=open("/dev/null", 'w'))
+                                      stderr=open("/dev/null", 'w'),
+                         text=True)
     else:
-        gzip1_proc = subprocess.Popen(["gzip"],
+        gzip1_proc = spawn_command(["gzip"],
                                       stdin=subprocess.PIPE,
                                       stdout=open(read_fnames[0], 'w'),
-                                      stderr=open("/dev/null", 'w'))
+                                      stderr=open("/dev/null", 'w'),
+                         text=True)
 
     def write_read(gzip_proc, read_name, seq, qual):
         if fastq:
