@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import gzip
+import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -179,6 +182,92 @@ class CommandRunnerTests(unittest.TestCase):
         self.assertFalse(
             run.call_args.kwargs["shell"]
         )
+
+
+    def test_spawn_command_passes_text_mode(
+        self,
+    ) -> None:
+        process = object()
+
+        with mock.patch.object(
+            _command_runner.subprocess,
+            "Popen",
+            return_value=process,
+        ) as popen:
+            result = _command_runner.spawn_command(
+                ["gzip"],
+                stdin=subprocess.PIPE,
+                text=True,
+            )
+
+        self.assertIs(result, process)
+
+        popen.assert_called_once_with(
+            ["gzip"],
+            stdin=subprocess.PIPE,
+            stdout=None,
+            stderr=None,
+            cwd=None,
+            env=None,
+            shell=False,
+            text=True,
+        )
+
+    @unittest.skipUnless(
+        shutil.which("gzip"),
+        "gzip executable is not available",
+    )
+    def test_text_stream_materializes_gzip_fixture(
+        self,
+    ) -> None:
+        payload = (
+            "@fixture\n"
+            "ACGTACGT\n"
+            "+\n"
+            "!!!!!!!!\n"
+        )
+
+        with tempfile.TemporaryDirectory(
+            prefix="hisat-gzip-runner-"
+        ) as temporary_directory:
+            output_path = (
+                Path(temporary_directory)
+                / "fixture.fq.gz"
+            )
+
+            with output_path.open(
+                "w",
+                encoding="utf-8",
+            ) as output_handle:
+                process = (
+                    _command_runner.spawn_command(
+                        ["gzip"],
+                        stdin=subprocess.PIPE,
+                        stdout=output_handle,
+                        stderr=subprocess.DEVNULL,
+                        text=True,
+                    )
+                )
+
+                self.assertIsNotNone(
+                    process.stdin
+                )
+
+                process.stdin.write(payload)
+                process.stdin.close()
+
+                returncode = process.wait()
+
+            self.assertEqual(returncode, 0)
+
+            restored = gzip.decompress(
+                output_path.read_bytes()
+            ).decode("utf-8")
+
+            self.assertEqual(
+                restored,
+                payload,
+            )
 
 
 if __name__ == "__main__":

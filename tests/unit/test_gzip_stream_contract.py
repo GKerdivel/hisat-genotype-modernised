@@ -110,6 +110,7 @@ def is_gzip_popen(node: ast.AST) -> bool:
     if dotted_name(node.func) not in {
         "subprocess.Popen",
         "Popen",
+        "spawn_command",
     }:
         return False
 
@@ -508,6 +509,32 @@ class GzipStreamContractTests(unittest.TestCase):
                     "w",
                 )
 
+    def test_typing_process_uses_common_runner(
+        self,
+    ) -> None:
+        for target in TARGETS:
+            _, function = find_target_function(
+                target
+            )
+
+            apis = {
+                dotted_name(call.func)
+                for call in gzip_calls(function)
+            }
+
+            if target.filename.endswith(
+                "hisatgenotype_typing_process.py"
+            ):
+                self.assertEqual(
+                    apis,
+                    {"spawn_command"},
+                )
+            else:
+                self.assertEqual(
+                    apis,
+                    {"subprocess.Popen"},
+                )
+
     def test_text_mode_matches_historical_split(
         self,
     ) -> None:
@@ -534,12 +561,14 @@ class GzipStreamContractTests(unittest.TestCase):
                 )
 
                 if target.text_mode:
-                    self.assertIs(
-                        universal_newlines,
-                        True,
+                    self.assertIsNone(
+                        universal_newlines
                     )
 
-                    self.assertIsNone(text)
+                    self.assertIs(
+                        text,
+                        True,
+                    )
                 else:
                     self.assertIsNone(
                         universal_newlines

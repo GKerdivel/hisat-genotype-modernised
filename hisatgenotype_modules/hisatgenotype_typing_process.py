@@ -32,6 +32,7 @@ import json
 from ._settings import SANITY_CHECK
 from . import hisatgenotype_typing_common as typing_common
 from . import hisatgenotype_validation_check as validation_check
+from ._command_runner import spawn_command
 
 """ Flag to turn on file debugging to run sanity checks """
 
@@ -1487,9 +1488,9 @@ def extract_reads(base_fname,    # Base file name of genome to use
             for database in database_list:
                 if paired:
                     # LP6005041-DNA_A01-extracted-1.fq.gz
-                    gzip1_proc = subprocess.Popen(
+                    gzip1_proc = spawn_command(
                         ["gzip"],
-                        universal_newlines = True,
+                        text=True,
                         stdin=subprocess.PIPE,
                         stdout=open("%s%s-%s-extracted-1.fq.gz" \
                                         % (out_dir, 
@@ -1500,9 +1501,9 @@ def extract_reads(base_fname,    # Base file name of genome to use
                     )
 
                     # LP6005041-DNA_A01-extracted-2.fq.gz
-                    gzip2_proc = subprocess.Popen(
+                    gzip2_proc = spawn_command(
                         ["gzip"],
-                        universal_newlines = True,
+                        text=True,
                         stdin=subprocess.PIPE,
                         stdout=open("%s%s-%s-extracted-2.fq.gz" \
                                         % (out_dir, 
@@ -1514,9 +1515,9 @@ def extract_reads(base_fname,    # Base file name of genome to use
 
                 else:
                     # LP6005041-DNA_A01-extracted-fq.gz
-                    gzip1_proc = subprocess.Popen(
+                    gzip1_proc = spawn_command(
                         ["gzip"],
-                        universal_newlines = True,
+                        text=True,
                         stdin=subprocess.PIPE,
                         stdout=open("%s%s-%s-extracted.fq.gz" \
                                         % (out_dir, 
@@ -1541,9 +1542,9 @@ def extract_reads(base_fname,    # Base file name of genome to use
                     for region_i in range(length):
                         if paired:
                             # LP6005041-DNA_A01.extracted.1.fq.gz
-                            gzip1_proc = subprocess.Popen(
+                            gzip1_proc = spawn_command(
                                 ["gzip"],
-                                universal_newlines = True,
+                                text=True,
                                 stdin=subprocess.PIPE,
                                 stdout=open("%s%s-%s-%d_%dM-extracted-1.fq.gz" 
                                                 % (out_dir, 
@@ -1556,9 +1557,9 @@ def extract_reads(base_fname,    # Base file name of genome to use
                             )
 
                             # LP6005041-DNA_A01.extracted.2.fq.gz
-                            gzip2_proc = subprocess.Popen(
+                            gzip2_proc = spawn_command(
                                 ["gzip"],
-                                universal_newlines = True,
+                                text=True,
                                 stdin=subprocess.PIPE,
                                 stdout=open("%s%s-%s-%d_%dM-extracted-2.fq.gz" 
                                                 % (out_dir, 
@@ -1571,9 +1572,9 @@ def extract_reads(base_fname,    # Base file name of genome to use
                             )
                         else:
                             # LP6005041-DNA_A01.extracted.fq.gz
-                            gzip1_proc = subprocess.Popen(
+                            gzip1_proc = spawn_command(
                                 ["gzip"],
-                                universal_newlines = True,
+                                text=True,
                                 stdin=subprocess.PIPE,
                                 stdout=open("%s%s-%s-%d_%dM-extracted.fq.gz" 
                                                 % (out_dir, 

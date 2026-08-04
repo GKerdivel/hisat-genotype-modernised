@@ -102,25 +102,33 @@ def spawn_command(
     stderr=None,
     cwd: Optional[PathArgument] = None,
     env: Optional[Mapping[str, str]] = None,
+    text: Optional[bool] = None,
 ) -> subprocess.Popen:
     """Start a command without invoking a shell.
 
-    The returned process remains the caller's responsibility. This function
-    is intended for explicit pipelines and streaming operations.
+    The returned process remains the caller's responsibility. This
+    function is intended for explicit pipelines and streaming
+    operations.
     """
 
     normalized = normalize_argv(argv)
 
+    popen_kwargs = {
+        "stdin": stdin,
+        "stdout": stdout,
+        "stderr": stderr,
+        "cwd": cwd,
+        "env": env,
+        "shell": False,
+    }
+
+    if text is not None:
+        popen_kwargs["text"] = text
+
     return subprocess.Popen(
         normalized,
-        stdin=stdin,
-        stdout=stdout,
-        stderr=stderr,
-        cwd=cwd,
-        env=env,
-        shell=False,
+        **popen_kwargs,
     )
-
 
 def run_command(
     argv: CommandArguments,
