@@ -25,6 +25,8 @@ import inspect, random
 import math
 from argparse import ArgumentParser, FileType
 import hisatgenotype_args as arguments
+import shutil
+from pathlib import Path
 
 """
 """
@@ -73,6 +75,29 @@ def simulate_reads(HLAs,
 """
 Align reads, and sort the alignments into a BAM file
 """
+
+
+def _remove_file_compat(path):
+    """Remove a file while preserving ignored shell failures."""
+
+    try:
+        Path(path).unlink()
+    except OSError:
+        return False
+
+    return True
+
+
+def _move_path_compat(source, destination):
+    """Move a path while preserving ignored shell failures."""
+
+    try:
+        shutil.move(str(source), str(destination))
+    except (OSError, shutil.Error):
+        return False
+
+    return True
+
 def align_reads(ex_path,
                 base_fname,
                 aligner,
@@ -137,9 +162,9 @@ def align_reads(ex_path,
                                          stderr=open("/dev/null", 'w'))
         bamindex_proc.communicate()
 
-        os.system("rm hla_input_unsorted.bam")            
+        _remove_file_compat("hla_input_unsorted.bam")
     else:
-        os.system("mv hla_input_unsorted.bam hla_input.bam")
+        _move_path_compat("hla_input_unsorted.bam", "hla_input.bam")
 
 
 """
