@@ -28,6 +28,7 @@ PROCESS_APIS = {
     "subprocess.Popen",
     "subprocess.call",
     "run_command",
+    "spawn_command",
 }
 
 
@@ -582,17 +583,17 @@ class AlignmentProcessingContractTests(
 
         self.assertEqual(
             dotted_name(sambam.func),
-            "subprocess.Popen",
+            "spawn_command",
         )
 
         self.assertEqual(
             dotted_name(bamsort.func),
-            "subprocess.Popen",
+            "spawn_command",
         )
 
         self.assertEqual(
             dotted_name(bamindex.func),
-            "subprocess.Popen",
+            "spawn_command",
         )
 
         for call in (
@@ -615,11 +616,9 @@ class AlignmentProcessingContractTests(
             "align_proc.stdout",
         )
 
-        text_mode = (
-            keyword_value(
-                sambam,
-                "universal_newlines",
-            )
+        text_mode = keyword_value(
+            sambam,
+            "text",
         )
 
         self.assertIsInstance(
@@ -630,6 +629,13 @@ class AlignmentProcessingContractTests(
         self.assertIs(
             text_mode.value,
             True,
+        )
+
+        self.assertIsNone(
+            keyword_value(
+                sambam,
+                "universal_newlines",
+            )
         )
 
         sambam_name = assigned_name(

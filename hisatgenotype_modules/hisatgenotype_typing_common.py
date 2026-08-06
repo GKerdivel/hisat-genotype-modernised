@@ -27,6 +27,7 @@ import math
 import random
 import errno
 import json
+from ._command_runner import spawn_command
 from ._settings import SANITY_CHECK
 from copy import deepcopy
 from datetime import datetime
@@ -1056,20 +1057,20 @@ def align_reads(aligner,
                                   stderr = open("/dev/null", 'w'))
    
     sambam_cmd = ["samtools", "view", "-bS", "-"]
-    sambam_proc = subprocess.Popen(sambam_cmd,
-                                   universal_newlines = True,
+    sambam_proc = spawn_command(sambam_cmd,
+                                   text=True,
                                    stdin  = align_proc.stdout,
                                    stdout = open(out_fname + ".unsorted", 'w'),
                                    stderr = open("/dev/null", 'w'))
     sambam_proc.communicate()
     
     bamsort_cmd = ["samtools", "sort", out_fname + ".unsorted", "-o", out_fname]
-    bamsort_proc = subprocess.Popen(bamsort_cmd,
+    bamsort_proc = spawn_command(bamsort_cmd,
                                     stderr=open("/dev/null", 'w'))
     bamsort_proc.communicate()
 
     bamindex_cmd = ["samtools", "index", out_fname]
-    bamindex_proc = subprocess.Popen(bamindex_cmd,
+    bamindex_proc = spawn_command(bamindex_cmd,
                                      stderr=open("/dev/null", 'w'))
     bamindex_proc.communicate()
 
