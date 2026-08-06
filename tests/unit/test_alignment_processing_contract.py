@@ -27,6 +27,7 @@ LEGACY_TOOL = (
 PROCESS_APIS = {
     "subprocess.Popen",
     "subprocess.call",
+    "run_command",
 }
 
 
@@ -164,7 +165,14 @@ def assigned_name(
 ) -> str:
     """Return the variable receiving a subprocess result."""
 
-    parent = parent_map(tree).get(call)
+    parents = parent_map(tree)
+    parent = parents.get(call)
+
+    if (
+        isinstance(parent, ast.Attribute)
+        and parent.attr == "returncode"
+    ):
+        parent = parents.get(parent)
 
     if not isinstance(parent, ast.Assign):
         return ""
@@ -455,7 +463,35 @@ class AlignmentProcessingContractTests(
 
             self.assertEqual(
                 dotted_name(call.func),
-                "subprocess.call",
+                "run_command",
+            )
+
+            check_value = keyword_value(
+                call,
+                "check",
+            )
+
+            self.assertIsInstance(
+                check_value,
+                ast.Constant,
+            )
+
+            self.assertIs(
+                check_value.value,
+                False,
+            )
+
+            parents = parent_map(tree)
+            result_attribute = parents.get(call)
+
+            self.assertIsInstance(
+                result_attribute,
+                ast.Attribute,
+            )
+
+            self.assertEqual(
+                result_attribute.attr,
+                "returncode",
             )
 
             assert_shell_not_enabled(

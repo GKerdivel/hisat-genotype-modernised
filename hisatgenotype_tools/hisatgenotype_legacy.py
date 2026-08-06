@@ -29,7 +29,7 @@ import math
 from datetime import datetime, date, time
 from argparse import ArgumentParser, FileType
 from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
-from hisatgenotype_modules._command_runner import spawn_command
+from hisatgenotype_modules._command_runner import run_command, spawn_command
 
 
 # --------------------------------------------------------------------------- #
@@ -115,7 +115,10 @@ def index_bam(bam_fname,
                     bam_fname]
     if verbose:
         print("\t%s" % ' '.join(bamindex_cmd), file=sys.stderr)
-    bamindex_proc = subprocess.call(bamindex_cmd)
+    bamindex_proc = run_command(
+        bamindex_cmd,
+        check=False,
+    ).returncode
 
 def extract_reads(bam_fname,
                   chr,

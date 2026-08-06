@@ -35,7 +35,7 @@ from datetime import datetime, date, time
 from argparse import ArgumentParser, FileType
 from .hisatgenotype_typing_core import genotyping_locus
 from .hisatgenotype_typing_process import extract_reads, extract_vars
-from ._command_runner import spawn_command
+from ._command_runner import run_command, spawn_command
 
 # --------------------------------------------------------------------------- #
 # Auxillary functions for wraper script                                       #
@@ -146,7 +146,10 @@ def index_bam(bam_fname,
     if verbose:
         print("\t%s" % ' '.join(bamindex_cmd), 
               file=sys.stderr)
-    bamindex_proc = subprocess.call(bamindex_cmd)
+    bamindex_proc = run_command(
+        bamindex_cmd,
+        check=False,
+    ).returncode
 
 """ Builds read file from the SAM lines that overlap the locus regions """
 def reads_from_bam(bam_fname,
