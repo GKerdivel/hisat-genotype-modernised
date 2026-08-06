@@ -738,7 +738,37 @@ class AlignmentProcessingContractTests(
 
         self.assertEqual(
             dotted_name(bamsort.func),
-            "subprocess.call",
+            "run_command",
+        )
+
+        check_value = keyword_value(
+            bamsort,
+            "check",
+        )
+
+        self.assertIsInstance(
+            check_value,
+            ast.Constant,
+        )
+
+        self.assertIs(
+            check_value.value,
+            False,
+        )
+
+        parents = parent_map(tree)
+        result_attribute = parents.get(
+            bamsort,
+        )
+
+        self.assertIsInstance(
+            result_attribute,
+            ast.Attribute,
+        )
+
+        self.assertEqual(
+            result_attribute.attr,
+            "returncode",
         )
 
         assert_shell_not_enabled(

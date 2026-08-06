@@ -98,7 +98,10 @@ def align_reads(base_fname,
     if verbose:
         print("\t%s" % ' '.join(bamsort_cmd), 
               file=sys.stderr)
-    bamsort_proc = subprocess.call(bamsort_cmd)
+    bamsort_proc = run_command(
+        bamsort_cmd,
+        check=False,
+    ).returncode
     os.remove(unsorted_bam_fname)
 
     index_bam(bam_fname,
