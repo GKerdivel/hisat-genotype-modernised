@@ -22,6 +22,7 @@
 import os
 import sys
 import subprocess
+from hisatgenotype_modules._command_runner import run_command
 import re
 import shutil
 import inspect
@@ -478,7 +479,10 @@ def build_genotype_genome(base_fname,
 
     # Index genotype_genome.fa
     index_cmd = ["samtools", "faidx", "%s.fa" % base_fname]
-    subprocess.call(index_cmd)
+    run_command(
+        index_cmd,
+        check=False,
+    )
 
     # Build indexes based on the above information
     if graph_index:
@@ -499,9 +503,12 @@ def build_genotype_genome(base_fname,
         print("\tRunning:", ' '.join(build_cmd), 
               file=sys.stderr)
         
-    subprocess.call(build_cmd, 
-                    stdout=open("/dev/null", 'w'), 
-                    stderr=open("/dev/null", 'w'))
+    run_command(
+        build_cmd,
+        check=False,
+        stdout=open("/dev/null", 'w'),
+        stderr=open("/dev/null", 'w'),
+    )
 
     if aligner == "hisat2":
         index_fnames = ["%s.%d.ht2" % (base_fname, i+1) for i in range(8)]
