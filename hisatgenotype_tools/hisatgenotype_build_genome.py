@@ -22,7 +22,7 @@
 import os
 import sys
 import subprocess
-from hisatgenotype_modules._command_runner import run_command
+from hisatgenotype_modules._command_runner import run_command, spawn_command
 import re
 import shutil
 import inspect
@@ -84,7 +84,7 @@ def build_genotype_genome(base_fname,
             if verbose:
                 print("\tRunning:", ' '.join(extract_cmd), 
                       file=sys.stderr)
-            proc = subprocess.Popen(extract_cmd, 
+            proc = spawn_command(extract_cmd,
                                     stdout=open("/dev/null", 'w'), 
                                     stderr=open("/dev/null", 'w'))
             proc.communicate()
@@ -127,7 +127,7 @@ def build_genotype_genome(base_fname,
                            commonvar_fbase]
             if verbose:
                 print("\tRunning:", ' '.join(extract_cmd), file=sys.stderr)
-            proc = subprocess.Popen(extract_cmd, 
+            proc = spawn_command(extract_cmd,
                                     stdout=open("/dev/null", 'w'), 
                                     stderr=open("/dev/null", 'w'))
             proc.communicate()
