@@ -297,7 +297,7 @@ def perform_genotyping(base_fname,
 
     if verbose:
         print("\t%s" % ' '.join(genotype_cmd), file=sys.stderr)
-    genotype_proc = subprocess.Popen(genotype_cmd)
+    genotype_proc = spawn_command(genotype_cmd)
     genotype_proc.communicate()
         
 
