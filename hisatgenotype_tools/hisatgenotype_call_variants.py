@@ -6,7 +6,7 @@ from multiprocessing import Pool
 from argparse import ArgumentParser
 from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
 from hisatgenotype_modules import hisatgenotype_args as arguments
-from hisatgenotype_modules._command_runner import run_command
+from hisatgenotype_modules._command_runner import run_command, spawn_command
 
 
 """ WORK IN PROGRESS
@@ -230,8 +230,14 @@ def samtools_caller(bam_fname,
             genome_index_cmd,
             check=False,
         )
-    bcf_in = subprocess.Popen(bcf_call_cmd_in, stdout=subprocess.PIPE)
-    bcf_out = subprocess.Popen(bcf_call_cmd_out, stdin=bcf_in.stdout)
+    bcf_in = spawn_command(
+        bcf_call_cmd_in,
+        stdout=subprocess.PIPE,
+    )
+    bcf_out = spawn_command(
+        bcf_call_cmd_out,
+        stdin=bcf_in.stdout,
+    )
 
 def record_variants(aligner,
                     is_fastq,

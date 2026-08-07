@@ -1,4 +1,4 @@
-"""Contract tests for call-variants blocking commands."""
+"""Contracts for external commands in call-variants."""
 
 from __future__ import annotations
 
@@ -66,7 +66,8 @@ class CallVariantsRunnerContractTests(
                 node,
                 ast.FunctionDef,
             )
-            and node.name == "samtools_caller"
+            and node.name
+            == "samtools_caller"
         ]
 
         if len(functions) != 1:
@@ -80,7 +81,7 @@ class CallVariantsRunnerContractTests(
         self,
         command: str,
     ) -> list[ast.Call]:
-        allowed = {
+        execution_apis = {
             "subprocess.call",
             "subprocess.Popen",
             "run_command",
@@ -92,15 +93,20 @@ class CallVariantsRunnerContractTests(
             for node in ast.walk(
                 self.function
             )
-            if isinstance(node, ast.Call)
-            and dotted_name(node.func)
-            in allowed
+            if isinstance(
+                node,
+                ast.Call,
+            )
+            and dotted_name(
+                node.func
+            ) in execution_apis
             and node.args
             and isinstance(
                 node.args[0],
                 ast.Name,
             )
-            and node.args[0].id == command
+            and node.args[0].id
+            == command
         ]
 
     def test_blocking_commands_use_runner(
@@ -113,8 +119,10 @@ class CallVariantsRunnerContractTests(
             with self.subTest(
                 command=command,
             ):
-                calls = self.external_calls_for(
-                    command
+                calls = (
+                    self.external_calls_for(
+                        command
+                    )
                 )
 
                 self.assertEqual(
@@ -129,112 +137,202 @@ class CallVariantsRunnerContractTests(
                     "run_command",
                 )
 
-    def test_blocking_commands_remain_unchecked(
+                check = keyword_value(
+                    calls[0],
+                    "check",
+                )
+
+                self.assertIsInstance(
+                    check,
+                    ast.Constant,
+                )
+
+                self.assertIs(
+                    check.value,
+                    False,
+                )
+
+    def test_pipeline_uses_spawn_runner(
         self,
     ) -> None:
         for command in (
-            "sort_cmd",
-            "genome_index_cmd",
+            "bcf_call_cmd_in",
+            "bcf_call_cmd_out",
         ):
-            call = self.external_calls_for(
-                command
-            )[0]
-
-            check = keyword_value(
-                call,
-                "check",
-            )
-
-            self.assertIsInstance(
-                check,
-                ast.Constant,
-            )
-
-            self.assertIs(
-                check.value,
-                False,
-            )
-
-    def test_commands_keep_default_streams(
-        self,
-    ) -> None:
-        for command in (
-            "sort_cmd",
-            "genome_index_cmd",
-        ):
-            call = self.external_calls_for(
-                command
-            )[0]
-
-            for stream in (
-                "stdin",
-                "stdout",
-                "stderr",
+            with self.subTest(
+                command=command,
             ):
-                with self.subTest(
-                    command=command,
-                    stream=stream,
-                ):
-                    self.assertIsNone(
-                        keyword_value(
-                            call,
-                            stream,
-                        )
+                calls = (
+                    self.external_calls_for(
+                        command
                     )
+                )
 
-    def test_bcftools_pipeline_is_deferred(
+                self.assertEqual(
+                    len(calls),
+                    1,
+                )
+
+                self.assertEqual(
+                    dotted_name(
+                        calls[0].func
+                    ),
+                    "spawn_command",
+                )
+
+    def test_pipeline_stream_wiring(
         self,
     ) -> None:
-        bcf_in = self.external_calls_for(
+        producer = self.external_calls_for(
             "bcf_call_cmd_in"
-        )
+        )[0]
 
-        bcf_out = self.external_calls_for(
+        consumer = self.external_calls_for(
             "bcf_call_cmd_out"
-        )
-
-        self.assertEqual(
-            len(bcf_in),
-            1,
-        )
-
-        self.assertEqual(
-            len(bcf_out),
-            1,
-        )
+        )[0]
 
         self.assertEqual(
             dotted_name(
-                bcf_in[0].func
+                keyword_value(
+                    producer,
+                    "stdout",
+                )
             ),
-            "subprocess.Popen",
-        )
-
-        self.assertEqual(
-            dotted_name(
-                bcf_out[0].func
-            ),
-            "subprocess.Popen",
-        )
-
-        stdout = keyword_value(
-            bcf_in[0],
-            "stdout",
-        )
-
-        self.assertEqual(
-            dotted_name(stdout),
             "subprocess.PIPE",
         )
 
-        stdin = keyword_value(
-            bcf_out[0],
-            "stdin",
+        self.assertEqual(
+            dotted_name(
+                keyword_value(
+                    consumer,
+                    "stdin",
+                )
+            ),
+            "bcf_in.stdout",
         )
 
+        self.assertIsNone(
+            keyword_value(
+                producer,
+                "stdin",
+            )
+        )
+
+        self.assertIsNone(
+            keyword_value(
+                consumer,
+                "stdout",
+            )
+        )
+
+        for call in (
+            producer,
+            consumer,
+        ):
+            self.assertIsNone(
+                keyword_value(
+                    call,
+                    "stderr",
+                )
+            )
+
+            self.assertIsNone(
+                keyword_value(
+                    call,
+                    "text",
+                )
+            )
+
+            self.assertIsNone(
+                keyword_value(
+                    call,
+                    "universal_newlines",
+                )
+            )
+
+    def test_pipeline_launch_order(
+        self,
+    ) -> None:
+        producer = self.external_calls_for(
+            "bcf_call_cmd_in"
+        )[0]
+
+        consumer = self.external_calls_for(
+            "bcf_call_cmd_out"
+        )[0]
+
+        self.assertLess(
+            producer.lineno,
+            consumer.lineno,
+        )
+
+    def test_pipeline_keeps_historical_lifecycle(
+        self,
+    ) -> None:
+        forbidden = set()
+
+        for process in (
+            "bcf_in",
+            "bcf_out",
+        ):
+            forbidden.update(
+                {
+                    f"{process}.wait",
+                    f"{process}.communicate",
+                    f"{process}.poll",
+                    f"{process}.terminate",
+                    f"{process}.kill",
+                    f"{process}.stdin.close",
+                    f"{process}.stdout.close",
+                    f"{process}.stderr.close",
+                }
+            )
+
+        observed = []
+
+        for node in ast.walk(
+            self.function
+        ):
+            if isinstance(
+                node,
+                ast.Call,
+            ):
+                name = dotted_name(
+                    node.func
+                )
+
+                if name in forbidden:
+                    observed.append(
+                        name
+                    )
+
         self.assertEqual(
-            dotted_name(stdin),
-            "bcf_in.stdout",
+            observed,
+            [],
+        )
+
+        returncodes = [
+            node
+            for node in ast.walk(
+                self.function
+            )
+            if isinstance(
+                node,
+                ast.Attribute,
+            )
+            and node.attr
+            == "returncode"
+            and dotted_name(
+                node.value
+            ) in {
+                "bcf_in",
+                "bcf_out",
+            }
+        ]
+
+        self.assertEqual(
+            returncodes,
+            [],
         )
 
 
