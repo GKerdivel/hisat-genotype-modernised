@@ -1588,7 +1588,7 @@ if __name__ == '__main__':
                                 "--intra-gap", "50"]
                 if args.verbose:
                     print("\tRunning:", ' '.join(extract_cmd), file=sys.stderr)
-                proc = subprocess.Popen(extract_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
+                proc = spawn_command(extract_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
                 proc.communicate()
                 if not os.path.exists("./Default-HLA/hla_backbone.fa"):
                     print("Error: extract_HLA_vars (Default) failed!", file=sys.stderr)
