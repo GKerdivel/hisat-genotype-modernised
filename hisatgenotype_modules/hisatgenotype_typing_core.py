@@ -39,6 +39,7 @@ from . import hisatgenotype_assembly_graph as assembly_graph
 from . import hisatgenotype_validation_check as validation_check
 
 """ Flag to turn on file debugging to run sanity checks """
+from hisatgenotype_modules._command_runner import run_command
 
 # Needed to check for strings and as compatability with python2
 STRING_TYPES = (str, bytes)
@@ -429,7 +430,7 @@ def typing(simulation,
                 return var_id, novel_var_count + 1
 
             if not os.path.exists(alignment_fname + ".bai"):
-                os.system("samtools index %s" % alignment_fname)
+                run_command(["samtools", "index", alignment_fname], check=False)
             # Read alignments
             alignview_cmd = ["samtools", "view", alignment_fname]
             base_locus = 0

@@ -27,7 +27,7 @@ from argparse import ArgumentParser, FileType
 import hisatgenotype_args as arguments
 import shutil
 from pathlib import Path
-from hisatgenotype_modules._command_runner import spawn_command
+from hisatgenotype_modules._command_runner import spawn_command, run_command
 
 """
 """
@@ -409,7 +409,7 @@ def HLA_typing(ex_path,
                 alignview_cmd += ["hla_input.bam"]
             else:
                 if not os.path.exists(alignment_fname + ".bai"):
-                    os.system("samtools index %s" % alignment_fname)
+                    run_command(["samtools", "index", alignment_fname], check=False)
                 alignview_cmd += [alignment_fname]
             base_locus = 0
             if index_type == "graph":
