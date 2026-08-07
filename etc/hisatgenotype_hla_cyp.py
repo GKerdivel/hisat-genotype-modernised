@@ -1188,7 +1188,7 @@ def genotyping(base_fname,
                         "--intra-gap", "50"]
         if verbose:
             print("\tRunning:", ' '.join(extract_cmd), file=sys.stderr)
-        proc = subprocess.Popen(extract_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
+        proc = spawn_command(extract_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
         proc.communicate()
         
         if not check_files(HLA_fnames):
@@ -1209,7 +1209,7 @@ def genotyping(base_fname,
                              "%s.graph" % base_fname]
                 if verbose:
                     print("\tRunning:", ' '.join(build_cmd), file=sys.stderr)
-                proc = subprocess.Popen(build_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
+                proc = spawn_command(build_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
                 proc.communicate()        
                 if not check_files(HLA_hisat2_graph_index_fnames):
                     print("Error: indexing HLA failed!  Perhaps, you may have forgotten to build hisat2 executables?", file=sys.stderr)
@@ -1223,7 +1223,7 @@ def genotyping(base_fname,
                 build_cmd = [hisat2_build,
                              "%s,%s"%(HLA_fnames[0],HLA_fnames[1]),
                              "%s.linear" % base_fname]
-                proc = subprocess.Popen(build_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
+                proc = spawn_command(build_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
                 proc.communicate()        
                 if not check_files(HLA_hisat2_linear_index_fnames):
                     print("Error: indexing HLA failed!", file=sys.stderr)
@@ -1238,7 +1238,7 @@ def genotyping(base_fname,
                 build_cmd = ["bowtie2-build",
                              "%s,%s"%(HLA_fnames[0],HLA_fnames[1]),
                              base_fname]
-                proc = subprocess.Popen(build_cmd, stdout=open("/dev/null", 'w'))
+                proc = spawn_command(build_cmd, stdout=open("/dev/null", 'w'))
                 proc.communicate()        
                 if not check_files(HLA_bowtie2_index_fnames):
                     print("Error: indexing HLA failed!", file=sys.stderr)
@@ -1277,7 +1277,7 @@ def genotyping(base_fname,
                             "--intra-gap", "50"]
             if verbose:
                 print("\tRunning:", ' '.join(extract_cmd), file=sys.stderr)
-            proc = subprocess.Popen(extract_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
+            proc = spawn_command(extract_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
             proc.communicate()
             
             if not os.path.exists("./Default-HLA/hla_backbone.fa"):
