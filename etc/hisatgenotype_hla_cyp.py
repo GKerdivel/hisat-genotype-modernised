@@ -27,6 +27,7 @@ from argparse import ArgumentParser, FileType
 import hisatgenotype_args as arguments
 import shutil
 from pathlib import Path
+from hisatgenotype_modules._command_runner import spawn_command
 
 """
 """
@@ -151,14 +152,14 @@ def align_reads(ex_path,
                        "sort",
                        "hla_input_unsorted.bam",
                        "-o", "hla_input.bam"]
-        bamsort_proc = subprocess.Popen(bamsort_cmd,
+        bamsort_proc = spawn_command(bamsort_cmd,
                                         stderr=open("/dev/null", 'w'))
         bamsort_proc.communicate()
 
         bamindex_cmd = ["samtools",
                         "index",
                         "hla_input.bam"]
-        bamindex_proc = subprocess.Popen(bamindex_cmd,
+        bamindex_proc = spawn_command(bamindex_cmd,
                                          stderr=open("/dev/null", 'w'))
         bamindex_proc.communicate()
 
