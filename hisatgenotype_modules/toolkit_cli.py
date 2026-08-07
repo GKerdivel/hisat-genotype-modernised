@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import pkgutil
 import subprocess
+from ._command_runner import run_command
 import sys
 from typing import Dict, List, Optional, Sequence
 
@@ -164,7 +165,10 @@ def main(
     if args.see_script:
         print(command)
 
-    code = subprocess.call(command)
+    code = run_command(
+        command,
+        check=False,
+    ).returncode
 
     if code != 0:
         print(
