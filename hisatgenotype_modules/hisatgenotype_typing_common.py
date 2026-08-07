@@ -619,7 +619,7 @@ def build_index_if_not_exists(base,
                 if verbose:
                     print("\tRunning:", ' '.join(build_cmd), 
                           file=sys.stderr)
-                proc = subprocess.Popen(build_cmd, 
+                proc = spawn_command(build_cmd,
                                         stdout = open("/dev/null", 'w'), 
                                         stderr = open("/dev/null", 'w'))
                 proc.communicate()        
@@ -637,7 +637,7 @@ def build_index_if_not_exists(base,
                 build_cmd = ["hisat2-build",
                              "%s_backbone.fa,%s_sequences.fa" % (full_base, full_base),
                              "%s.linear" % full_base]
-                proc = subprocess.Popen(build_cmd, 
+                proc = spawn_command(build_cmd,
                                         stdout = open("/dev/null", 'w'), 
                                         stderr = open("/dev/null", 'w'))
                 proc.communicate()        
@@ -654,7 +654,7 @@ def build_index_if_not_exists(base,
             build_cmd = ["bowtie2-build",
                          "%s_backbone.fa,%s_sequences.fa" % (full_base, full_base),
                          base]
-            proc = subprocess.Popen(build_cmd, stdout = open("/dev/null", 'w'))
+            proc = spawn_command(build_cmd, stdout = open("/dev/null", 'w'))
             proc.communicate()        
             if not check_files(bowtie2_index_fnames):
                 print("Error: indexing HLA failed!", 
