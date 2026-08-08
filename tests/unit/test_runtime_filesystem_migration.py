@@ -187,9 +187,8 @@ class RuntimeFilesystemMigrationTests(unittest.TestCase):
 
             with (
                 mock.patch.object(
-                    module.os,
-                    "system",
-                    return_value=0,
+                    module,
+                    "run_command",
                 ) as system_call,
                 mock.patch.object(
                     module,
@@ -202,10 +201,14 @@ class RuntimeFilesystemMigrationTests(unittest.TestCase):
                 )
 
             system_call.assert_called_once_with(
-                "git clone "
-                "https://github.com/"
-                "DaehwanKimLab/"
-                "hisatgenotype_db.git"
+                [
+                    "git",
+                    "clone",
+                    "https://github.com/"
+                    "DaehwanKimLab/"
+                    "hisatgenotype_db.git",
+                ],
+                check=False,
             )
 
             move_call.assert_called_once_with(

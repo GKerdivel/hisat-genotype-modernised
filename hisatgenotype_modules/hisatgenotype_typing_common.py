@@ -35,6 +35,7 @@ from . import hisatgenotype_typing_process as typing_process
 from . import hisatgenotype_validation_check as validation_check
 import shutil
 from pathlib import Path
+from hisatgenotype_modules._command_runner import run_command
 
 
 def _move_path_compat(source, destination):
@@ -546,7 +547,7 @@ def download_genotype_genome(destination):
 @locking
 def clone_hisatgenotype_database(destination):
     if not os.path.exists("%s/hisatgenotype_db" % destination):
-        os.system("git clone https://github.com/DaehwanKimLab/hisatgenotype_db.git")
+        run_command(["git", "clone", "https://github.com/DaehwanKimLab/hisatgenotype_db.git"], check=False)
         _move_path_compat("hisatgenotype_db", destination)
 
 """ Extracts a database if it doesn't exsist """
