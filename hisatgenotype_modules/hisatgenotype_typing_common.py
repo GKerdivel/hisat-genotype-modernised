@@ -19,6 +19,7 @@
 # along with HISAT-genotype.  If not, see <http://www.gnu.org/licenses/>.     #
 # --------------------------------------------------------------------------- #
 
+import glob
 import sys
 import os
 import subprocess
@@ -521,27 +522,88 @@ def download_genome_and_index(destination):
                      "%s/genome.fa.fai" % destination]
 
     if not check_files(HISAT2_fnames):
-        script = ["wget ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat2/data/grch38.tar.gz",
-                "tar xvzf grch38.tar.gz",
-                "rm grch38.tar.gz",
-                "hisat2-inspect grch38/genome > genome.fa",
-                "samtools faidx genome.fa",
-                "mv grch38 %s" % destination,
-                "mv genome.fa genome.fa.fai %s" % destination]
-
-        for cmd in script:
-            os.system(cmd)
+        run_command(
+            [
+                "wget",
+                "ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat2/data/grch38.tar.gz",
+            ],
+            check=False,
+        )
+        run_command(
+            ["tar", "xvzf", "grch38.tar.gz"],
+            check=False,
+        )
+        run_command(
+            ["rm", "grch38.tar.gz"],
+            check=False,
+        )
+        with open("genome.fa", "wb") as genome_out:
+            run_command(
+                ["hisat2-inspect", "grch38/genome"],
+                stdout=genome_out,
+                check=False,
+            )
+        run_command(
+            ["samtools", "faidx", "genome.fa"],
+            check=False,
+        )
+        run_command(
+            ["mv", "grch38", destination],
+            check=False,
+        )
+        run_command(
+            [
+                "mv",
+                "genome.fa",
+                "genome.fa.fai",
+                destination,
+            ],
+            check=False,
+        )
 
 @locking
 def download_genotype_genome(destination):
     assert os.path.exists(destination)
-    script = ["wget ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat-genotype/data/genotype_genome_20180128.tar.gz",
-              "tar xvzf genotype_genome_20180128.tar.gz",
-              "rm genotype_genome_20180128.tar.gz",
-              "mv genotype_genome* %s" % destination]
-    
-    for cmd in script:
-        os.system(cmd)
+    run_command(
+        [
+            "wget",
+            "ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat-genotype/data/genotype_genome_20180128.tar.gz",
+        ],
+        check=False,
+    )
+    run_command(
+        [
+            "tar",
+            "xvzf",
+            "genotype_genome_20180128.tar.gz",
+        ],
+        check=False,
+    )
+    run_command(
+        [
+            "rm",
+            "genotype_genome_20180128.tar.gz",
+        ],
+        check=False,
+    )
+
+    genotype_genome_matches = sorted(
+        glob.glob("genotype_genome*")
+    )
+
+    if not genotype_genome_matches:
+        genotype_genome_matches = [
+            "genotype_genome*"
+        ]
+
+    run_command(
+        [
+            "mv",
+            *genotype_genome_matches,
+            destination,
+        ],
+        check=False,
+    )
 
 """ This will clone the HISATgenotype database """
 @locking

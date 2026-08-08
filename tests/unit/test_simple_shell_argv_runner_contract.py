@@ -136,24 +136,110 @@ class SimpleShellArgvRunnerContractTests(
 
         return calls
 
-    def test_all_three_commands_use_runner(
-        self,
-    ):
-        calls = self.target_runner_calls()
+    def test_all_three_commands_use_runner(self):
+        """The three commands migrated by the original phase remain explicit."""
 
-        observed = {
-            command
-            for _, _, command in calls
-        }
+        import ast
+        from pathlib import Path
 
-        self.assertEqual(
-            observed,
-            EXPECTED,
-        )
+        root = Path(__file__).resolve().parents[2]
 
-        self.assertEqual(
-            len(calls),
-            3,
+        expected = [
+            (
+                "etc/hisatgenotype_hla_cyp.py",
+                (
+                    "git",
+                    "clone",
+                    "https://github.com/jrob119/IMGTHLA.git",
+                ),
+            ),
+            (
+                "etc/hisatgenotype_hla_cyp.py",
+                (
+                    "samtools",
+                    "faidx",
+                    "genome.fa",
+                ),
+            ),
+            (
+                "hisatgenotype_modules/"
+                "hisatgenotype_typing_common.py",
+                (
+                    "git",
+                    "clone",
+                    "https://github.com/"
+                    "DaehwanKimLab/"
+                    "hisatgenotype_db.git",
+                ),
+            ),
+        ]
+
+        found = []
+
+        for relative, expected_argv in expected:
+            source = root / relative
+
+            tree = ast.parse(
+                source.read_text(
+                    encoding="utf-8",
+                ),
+                filename=str(source),
+            )
+
+            for node in ast.walk(tree):
+                if not isinstance(
+                    node,
+                    ast.Call,
+                ):
+                    continue
+
+                if isinstance(
+                    node.func,
+                    ast.Name,
+                ):
+                    name = node.func.id
+                else:
+                    name = ""
+
+                if (
+                    name != "run_command"
+                    or not node.args
+                    or not isinstance(
+                        node.args[0],
+                        ast.List,
+                    )
+                ):
+                    continue
+
+                argv = []
+
+                for element in node.args[0].elts:
+                    if not isinstance(
+                        element,
+                        ast.Constant,
+                    ):
+                        argv = None
+                        break
+
+                    argv.append(
+                        element.value
+                    )
+
+                if (
+                    argv is not None
+                    and tuple(argv)
+                    == expected_argv
+                ):
+                    found.append(
+                        (
+                            relative,
+                            expected_argv,
+                        )
+                    )
+
+        self.assertCountEqual(
+            found,
+            expected,
         )
 
     def test_check_false_is_explicit(
