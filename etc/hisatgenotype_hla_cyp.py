@@ -170,13 +170,13 @@ def align_reads(ex_path,
 
 
 """
-""" 
+"""
 def normalize(prob):
     total = sum(prob.values())
     for allele, mass in prob.items():
         prob[allele] = mass / total
 
-        
+
 """
 """
 def prob_diff(prob1, prob2):
@@ -257,7 +257,7 @@ def single_abundance(HLA_cmpt,
     HLA_prob = sorted(HLA_prob, cmp=HLA_prob_cmp)
     return HLA_prob
 
-    
+
 """
 """
 def joint_abundance(HLA_cmpt,
@@ -265,7 +265,7 @@ def joint_abundance(HLA_cmpt,
     allele_names = set()
     for cmpt in HLA_cmpt.keys():
         allele_names |= set(cmpt.split('-'))
-    
+
     HLA_prob, HLA_prob_next = {}, {}
     for cmpt, count in HLA_cmpt.items():
         alleles = cmpt.split('-')
@@ -291,7 +291,7 @@ def joint_abundance(HLA_cmpt,
         for i in range(len(HLA_prob_list)):
             allele_pair, prob = HLA_prob_list[i]
             if prob * 2 <= best_prob:
-                break                        
+                break
             HLA_prob[allele_pair] = prob
         normalize(HLA_prob)
         return HLA_prob
@@ -372,8 +372,8 @@ def HLA_typing(ex_path,
                         break
                     m -= 1
                 return m
-        return low        
-            
+        return low
+
     if simulation:
         test_passed = {}
     for aligner, index_type in aligners:
@@ -392,13 +392,13 @@ def HLA_typing(ex_path,
                         fastq,
                         threads,
                         verbose)
-            
+
         for test_HLA_names in hla_list:
             if simulation:
                 gene = test_HLA_names[0].split('*')[0]
             else:
                 gene = test_HLA_names
-            
+
             ref_allele = refHLAs[gene]
             ref_seq = HLAs[gene][ref_allele]
             ref_exons = refHLA_loci[gene][-1]
@@ -548,7 +548,7 @@ def HLA_typing(ex_path,
                             cmp_list.append(["deletion", right_pos, length])
                         elif cigar_op == 'S':
                             cmp_list.append(["soft", right_pos, length])
-                        else:                    
+                        else:
                             assert cigar_op == 'N'
                             cmp_list.append(["intron", right_pos, length])
 
@@ -577,8 +577,8 @@ def HLA_typing(ex_path,
                             if count < max_count:
                                 continue
                             if allele in exclude_allele_list:
-                                continue                                
-                            cur_cmpt.add(allele)                    
+                                continue
+                            cur_cmpt.add(allele)
                             if not allele in HLA_counts:
                                 HLA_counts[allele] = 1
                             else:
@@ -587,7 +587,7 @@ def HLA_typing(ex_path,
                         if len(cur_cmpt) == 0:
                             return
 
-                        # daehwan - for debugging purposes                            
+                        # daehwan - for debugging purposes
                         alleles = ["", ""]
                         # alleles = ["B*40:304", "B*40:02:01"]
                         allele1_found, allele2_found = False, False
@@ -646,9 +646,9 @@ def HLA_typing(ex_path,
                         if var_type != "deletion":
                             continue
                         if left_pos >= var_pos and right_pos <= var_pos + int(var_data):
-                            add_count(var_id, -1)                            
+                            add_count(var_id, -1)
                     ref_pos, read_pos, cmp_cigar_str, cmp_MD = left_pos, 0, "", ""
-                    cigar_match_len, MD_match_len = 0, 0            
+                    cigar_match_len, MD_match_len = 0, 0
                     for cmp in cmp_list:
                         type = cmp[0]
                         length = cmp[2]
@@ -738,7 +738,7 @@ def HLA_typing(ex_path,
                                     break
                                 if ref_pos == var_pos:
                                     var_type, _, var_data = Vars[gene][var_id]
-                                    if var_type == "insertion":                                
+                                    if var_type == "insertion":
                                         if var_data == ins_seq:
                                             # daehwan - for debugging purposes
                                             if debug:
@@ -803,7 +803,7 @@ def HLA_typing(ex_path,
                                 cmp_cigar_str += ("%dM" % cigar_match_len)
                                 cigar_match_len = 0
                             cmp_cigar_str += ("%dN" % length)
-                            ref_pos += length                    
+                            ref_pos += length
                     if cigar_match_len > 0:
                         cmp_cigar_str += ("%dM" % cigar_match_len)
                     cmp_MD += ("%d" % MD_match_len)
@@ -813,7 +813,7 @@ def HLA_typing(ex_path,
                         print(("Error:", cigar_str, MD), file=sys.stderr)
                         print(("\tcomputed:", cmp_cigar_str, cmp_MD), file=sys.stderr)
                         print(("\tcmp list:", cmp_list), file=sys.stderr)
-                        assert False            
+                        assert False
 
                     prev_read_id = read_id
                     prev_exon = exon
@@ -969,7 +969,7 @@ def HLA_typing(ex_path,
                             if rank_i < len(success):
                                 success[rank_i] = True
                             found_list[name_i] = True
-                            found = True                        
+                            found = True
                     if not False in found_list:
                         break
                 if not found:
@@ -994,7 +994,7 @@ def HLA_typing(ex_path,
                         if allele1 in test_HLA_names and allele2 in test_HLA_names:
                             rank_i = prob_i
                             while rank_i > 0:
-                                if HLA_prob[rank_i-1][1] == prob:                                        
+                                if HLA_prob[rank_i-1][1] == prob:
                                     rank_i -= 1
                                 else:
                                     break
@@ -1103,7 +1103,24 @@ def genotyping(base_fname,
                      "genome.fa",
                      "genome.fa.fai"]
     if not check_files(HISAT2_fnames):
-        os.system("wget ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat2/data/grch38.tar.gz; tar xvzf grch38.tar.gz; rm grch38.tar.gz")
+        run_command(
+            [
+                "wget",
+                (
+                    "ftp://ftp.ccb.jhu.edu/pub/infphilo/"
+                    "hisat2/data/grch38.tar.gz"
+                ),
+            ],
+            check=False,
+        )
+        run_command(
+            ["tar", "xvzf", "grch38.tar.gz"],
+            check=False,
+        )
+        run_command(
+            ["rm", "grch38.tar.gz"],
+            check=False,
+        )
         hisat2_inspect = os.path.join(ex_path, "hisat2-inspect")
         with open("genome.fa", "wb") as genome_out:
             run_command(
@@ -1145,8 +1162,8 @@ def genotyping(base_fname,
                         os.remove(_cleanup_path)
                     except OSError:
                         pass
-    
-    # Extract HLA variants, backbone sequence, and other sequeces  
+
+    # Extract HLA variants, backbone sequence, and other sequeces
     HLA_fnames = [base_fname+"_backbone.fa",
                   base_fname+"_sequences.fa",
                   base_fname+".ref",
@@ -1154,7 +1171,7 @@ def genotyping(base_fname,
                   base_fname+".haplotype",
                   base_fname+".link",
                   base_fname+"_alleles_excluded.txt"]
-    
+
     # Check if excluded alleles in current files match
     excluded_alleles_match = False
     if(os.path.exists(HLA_fnames[6])):
@@ -1171,14 +1188,14 @@ def genotyping(base_fname,
             os.remove(temp_name)
         except OSError:
             pass
-        
+
     if not excluded_alleles_match:
         print("Creating Allele Exclusion File.\n")
         afile = open(HLA_fnames[6],'w')
         afile.write("Alleles excluded:\n")
         afile.write("\n".join(exclude_allele_list))
         afile.close()
-        
+
     if (not check_files(HLA_fnames)) or (not excluded_alleles_match) :
         extract_hla_script = os.path.join(ex_path, "hisatgenotype_extract_vars.py")
         extract_cmd = [extract_hla_script,
@@ -1203,11 +1220,11 @@ def genotyping(base_fname,
             print("\tRunning:", ' '.join(extract_cmd), file=sys.stderr)
         proc = spawn_command(extract_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
         proc.communicate()
-        
+
         if not check_files(HLA_fnames):
             print("Error: extract_HLA_vars failed!", file=sys.stderr)
             sys.exit(1)
-            
+
     for aligner, index_type in aligners:
         # Build HISAT2 graph indexes based on the above information
         if aligner == "hisat2" and index_type == "graph":
@@ -1223,7 +1240,7 @@ def genotyping(base_fname,
                 if verbose:
                     print("\tRunning:", ' '.join(build_cmd), file=sys.stderr)
                 proc = spawn_command(build_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
-                proc.communicate()        
+                proc.communicate()
                 if not check_files(HLA_hisat2_graph_index_fnames):
                     print("Error: indexing HLA failed!  Perhaps, you may have forgotten to build hisat2 executables?", file=sys.stderr)
                     sys.exit(1)
@@ -1237,7 +1254,7 @@ def genotyping(base_fname,
                              "%s,%s"%(HLA_fnames[0],HLA_fnames[1]),
                              "%s.linear" % base_fname]
                 proc = spawn_command(build_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
-                proc.communicate()        
+                proc.communicate()
                 if not check_files(HLA_hisat2_linear_index_fnames):
                     print("Error: indexing HLA failed!", file=sys.stderr)
                     sys.exit(1)
@@ -1252,11 +1269,11 @@ def genotyping(base_fname,
                              "%s,%s"%(HLA_fnames[0],HLA_fnames[1]),
                              base_fname]
                 proc = spawn_command(build_cmd, stdout=open("/dev/null", 'w'))
-                proc.communicate()        
+                proc.communicate()
                 if not check_files(HLA_bowtie2_index_fnames):
                     print("Error: indexing HLA failed!", file=sys.stderr)
                     sys.exit(1)
-        
+
     # Read partial alleles from hla.data (temporary)
     partial_alleles = set()
     if base_fname == "hla":
@@ -1277,7 +1294,7 @@ def genotyping(base_fname,
             except:
                 pass
             #os.chdir(current_path + "/Default-HLA")
-            
+
             extract_hla_script = os.path.join(ex_path, "hisat2_extract_HLA_vars.py")
             extract_cmd = [extract_hla_script,
                            "--reference-type", reference_type,
@@ -1292,11 +1309,11 @@ def genotyping(base_fname,
                 print("\tRunning:", ' '.join(extract_cmd), file=sys.stderr)
             proc = spawn_command(extract_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
             proc.communicate()
-            
+
             if not os.path.exists("./Default-HLA/hla_backbone.fa"):
                 print("Error: extract_HLA_vars (Default) failed!", file=sys.stderr)
                 sys.exit(1)
-    
+
     # Read HLA alleles (names and sequences)
     refHLAs, refHLA_loci = {}, {}
     for line in open("%s.ref" % base_fname):
@@ -1310,12 +1327,12 @@ def genotyping(base_fname,
             exon_left, exon_right = exon.split('-')
             exons.append([int(exon_left), int(exon_right)])
         refHLA_loci[HLA_gene] = [HLA_name, chr, left, right, exons]
-        
+
     HLAs = {}
     if reference_type == "gene":
         read_HLA_alleles(HLA_fnames[0], HLAs)
     read_HLA_alleles(HLA_fnames[1], HLAs)
-    
+
     # HLA gene alleles
     HLA_names = {}
     for HLA_gene, data in HLAs.items():
@@ -1335,7 +1352,7 @@ def genotyping(base_fname,
         HLAs_default = {}
         read_HLA_alleles("./Default-HLA/hla_backbone.fa",HLAs_default)
         read_HLA_alleles("./Default-HLA/hla_sequences.fa",HLAs_default)
-        
+
         for HLA_gene, HLA_alleles in HLAs_default.items():
             for allele_name, seq in HLA_alleles.items():
                 if allele_name in default_allele_list:
@@ -1357,23 +1374,23 @@ def genotyping(base_fname,
                     if dist > abs(pos - left):
                         allele = allele_name
                         dist = abs(pos - left)
-            
+
         gene = allele.split('*')[0]
         if not gene in Vars:
             Vars[gene] = {}
             assert not gene in Var_list
             Var_list[gene] = []
-            
+
         assert not var_id in Vars[gene]
         left = 0
         if reference_type != "gene":
             _, _, left, _, _ = refHLA_loci[gene]
         Vars[gene][var_id] = [var_type, pos - left, data]
         Var_list[gene].append([pos - left, var_id])
-        
+
     for gene, in_var_list in Var_list.items():
         Var_list[gene] = sorted(in_var_list)
-        
+
     Links = {}
     for line in open("%s.link" % base_fname):
         var_id, alleles = line.strip().split('\t')
@@ -1397,7 +1414,7 @@ def genotyping(base_fname,
             genes = list(set(hla_list) & set(HLA_names.keys()))
         else:
             genes = HLA_names.keys()
-            
+
         if basic_test:
             for gene in genes:
                 HLA_gene_alleles = HLA_names[gene]
@@ -1411,7 +1428,7 @@ def genotyping(base_fname,
             for test_i in range(test_size):
                 test_pairs = []
                 for gene in genes:
-                    HLA_gene_alleles = []                    
+                    HLA_gene_alleles = []
                     for allele in HLA_names[gene]:
                         if allele.find("BACKBONE") != -1:
                             continue
@@ -1420,7 +1437,7 @@ def genotyping(base_fname,
                     # DK - temporary
                     if len(HLA_gene_alleles) < 2:
                         continue
-                        
+
                     nums = [i for i in range(len(HLA_gene_alleles))]
                     random.shuffle(nums)
                     test_pairs.append(sorted([HLA_gene_alleles[nums[i]] for i in range(allele_count)]))
@@ -1434,7 +1451,7 @@ def genotyping(base_fname,
 
             print("Test %d" % (test_i + 1), file=sys.stderr)
             test_HLA_list = test_list[test_i]
-           
+
             # daehwan - for debugging purposes
             # test_HLA_list = [["A*11:50Q", "A*11:01:01:01", "A*01:01:01:01"]]
             for test_HLA_names in test_HLA_list:
@@ -1460,7 +1477,7 @@ def genotyping(base_fname,
                 read_fname = ["hla_input_1.fa", "hla_input_2.fa"]
 
             fastq = False
-            
+
             tmp_test_passed = HLA_typing(ex_path,
                                          base_fname,
                                          simulation,
@@ -1468,7 +1485,7 @@ def genotyping(base_fname,
                                          test_HLA_list,
                                          partial,
                                          refHLAs,
-                                         HLAs,                       
+                                         HLAs,
                                          HLA_names,
                                          HLA_lengths,
                                          refHLA_loci,
@@ -1497,7 +1514,7 @@ def genotyping(base_fname,
 
         for aligner_type, passed in test_passed.items():
             print("%s:\t%d/%d passed (%.2f%%)" % (aligner_type, passed, len(test_list), passed * 100.0 / len(test_list)), file=sys.stderr)
-    
+
     else: # With real reads or BAMs
         if base_fname == "hla":
             gene_list = hla_list
@@ -1513,7 +1530,7 @@ def genotyping(base_fname,
                    gene_list,
                    partial,
                    refHLAs,
-                   HLAs,                       
+                   HLAs,
                    HLA_names,
                    HLA_lengths,
                    refHLA_loci,
@@ -1531,7 +1548,7 @@ def genotyping(base_fname,
                    best_alleles,
                    verbose)
 
-        
+
 """
 """
 if __name__ == '__main__':
@@ -1544,7 +1561,7 @@ if __name__ == '__main__':
     arguments.args_bamfile(parser)
     arguments.args_reference_type(parser)
     arguments.args_hla_cyp(parser)
-    arguments.args_common(parser, 
+    arguments.args_common(parser,
                           debug = True) # Need Debug option
 
     args = parser.parse_args()
@@ -1560,7 +1577,7 @@ if __name__ == '__main__':
     args.hla_list = args.locus_list.split(',')
     if args.aligners == "":
         print("Error: --aligners must be non-empty.", file=sys.stderr)
-        sys.exit(1)    
+        sys.exit(1)
 
     if args.aligners:
         args.aligners = args.aligners.split(',')
@@ -1577,10 +1594,10 @@ if __name__ == '__main__':
             not os.path.exists(args.alignment_fname):
         print("Error: %s doesn't exist." % args.alignment_fname, file=sys.stderr)
         sys.exit(1)
-    
+
     if len(args.default_allele_list) > 0:
         args.default_allele_list = args.default_allele_list.split(',')
-        
+
     if len(args.exclude_allele_list) > 0:
         if args.exclude_allele_list.strip().isdigit():
             num_alleles = int(args.exclude_allele_list)
@@ -1589,7 +1606,7 @@ if __name__ == '__main__':
                     os.mkdir("./Default-HLA")
                 except:
                     pass
-                
+
                 extract_hla_script = os.path.join(args.ex_path, "hisat2_extract_HLA_vars.py")
                 extract_cmd = [extract_hla_script,
                                "--reference-type", args.reference_type,
@@ -1606,20 +1623,20 @@ if __name__ == '__main__':
                 if not os.path.exists("./Default-HLA/hla_backbone.fa"):
                     print("Error: extract_HLA_vars (Default) failed!", file=sys.stderr)
                     sys.exit(1)
-       
+
             HLAs_default = {}
             #read_HLA_alleles("./Default-HLA/hla_backbone.fa",HLAs_default)
             read_HLA_alleles("./Default-HLA/hla_sequences.fa",HLAs_default)
-    
+
             allele_names = list(HLAs_default['A'].keys())
             random.shuffle(allele_names)
             args.exclude_allele_list = allele_names[0:num_alleles]
             args.default_allele_list = allele_names[num_alleles:2*num_alleles]
-            
+
             args.default_allele_list = args.default_allele_list + args.exclude_allele_list
         else:
             args.exclude_allele_list = args.exclude_allele_list.split(',')
-        
+
     debug = {}
     if args.debug != "":
         for item in args.debug.split(','):
@@ -1647,4 +1664,4 @@ if __name__ == '__main__':
                args.verbose,
                debug)
 
-    
+

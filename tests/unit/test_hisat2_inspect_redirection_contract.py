@@ -258,39 +258,107 @@ class Hisat2InspectRedirectionTests(
             [],
         )
 
-    def test_compound_download_remains(
-        self,
-    ):
-        found = []
+    def test_grch38_preparation_precedes_inspect(self):
+        """GRCh38 preparation still precedes hisat2-inspect."""
 
-        for node in ast.walk(
-            self.tree
-        ):
-            if not (
-                isinstance(node, ast.Call)
-                and dotted_name(
-                    node.func
-                ) == "os.system"
+        expected = [
+            (
+                "wget",
+                "ftp://ftp.ccb.jhu.edu/pub/infphilo/"
+                "hisat2/data/grch38.tar.gz",
+            ),
+            (
+                "tar",
+                "xvzf",
+                "grch38.tar.gz",
+            ),
+            (
+                "rm",
+                "grch38.tar.gz",
+            ),
+        ]
+
+        preparation = []
+
+        inspect_line = None
+
+        for node in ast.walk(self.tree):
+            if not isinstance(
+                node,
+                ast.Call,
             ):
                 continue
 
+            if dotted_name(
+                node.func
+            ) != "run_command":
+                continue
+
+            if not (
+                node.args
+                and isinstance(
+                    node.args[0],
+                    ast.List,
+                )
+            ):
+                continue
+
+            values = []
+
+            for element in node.args[0].elts:
+                try:
+                    values.append(
+                        ast.literal_eval(
+                            element
+                        )
+                    )
+                except Exception:
+                    values = None
+                    break
+
+            if values is not None:
+                argv = tuple(values)
+
+                if argv in expected:
+                    preparation.append(
+                        (
+                            node.lineno,
+                            argv,
+                        )
+                    )
+
             rendered = ast.unparse(
-                node
+                node.args[0]
             )
 
             if (
-                "grch38.tar.gz"
+                "hisat2_inspect"
                 in rendered
-                and "tar xvzf"
-                in rendered
-                and "rm grch38.tar.gz"
+                and "grch38/genome"
                 in rendered
             ):
-                found.append(node)
+                inspect_line = node.lineno
+
+        preparation.sort(
+            key=lambda item: item[0]
+        )
 
         self.assertEqual(
-            len(found),
-            1,
+            [
+                argv
+                for _, argv
+                in preparation
+            ],
+            expected,
+        )
+
+        self.assertIsNotNone(
+            inspect_line,
+        )
+
+        self.assertLess(
+            preparation[-1][0],
+            inspect_line,
         )
 
 
