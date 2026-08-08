@@ -72,8 +72,13 @@ def build_genotype_genome(base_fname,
 
         if not typing_common.check_files(CLINVAR_fnames):
             if not os.path.exists("clinvar.vcf.gz"):
-                os.system("wget ftp://ftp.ncbi.nlm.nih.gov/pub/clinvar/"\
-                            "vcf_GRCh38/archive/2017/clinvar_20170404.vcf.gz")
+                run_command(
+                    [
+                        "wget",
+                        'ftp://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/archive/2017/clinvar_20170404.vcf.gz',
+                    ],
+                    check=False,
+                )
             assert os.path.exists("clinvar.vcf.gz")
 
             extract_cmd = ["hisat2_extract_snps_haplotypes_VCF.py"]
@@ -111,8 +116,14 @@ def build_genotype_genome(base_fname,
                             "%s.haplotype" % commonvar_fbase]
         if not typing_common.check_files(commonvar_fnames):
             if not os.path.exists("%s.txt.gz" % commonvar_fbase):
-                os.system("wget http://hgdownload.cse.ucsc.edu/goldenPath/hg38/"\
-                               "database/%s.txt.gz" % commonvar_fbase)
+                run_command(
+                    [
+                        "wget",
+                        'http://hgdownload.cse.ucsc.edu/goldenPath/hg38/database/%s.txt.gz'
+                        % commonvar_fbase,
+                    ],
+                    check=False,
+                )
             assert os.path.exists("%s.txt.gz" % commonvar_fbase)
             os.system("gzip -cd %s.txt.gz "\
                          "| awk 'BEGIN{OFS=\"\t\"} "\
