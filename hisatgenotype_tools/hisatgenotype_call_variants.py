@@ -270,8 +270,27 @@ def record_variants(aligner,
             cmd += ["mem", reference]
             cmd += read_fnames
             
-        cmd += ['|', 'samtools', 'view', '-Sb', '-', '>', bam_fname] 
-        os.system(" ".join(cmd))
+        with open(bam_fname, "wb") as bam_out:
+            aligner_proc = spawn_command(
+                cmd,
+                stdout=subprocess.PIPE,
+            )
+
+            samtools_proc = spawn_command(
+                [
+                    "samtools",
+                    "view",
+                    "-Sb",
+                    "-",
+                ],
+                stdin=aligner_proc.stdout,
+                stdout=bam_out,
+            )
+
+            aligner_proc.stdout.close()
+
+            samtools_proc.communicate()
+            aligner_proc.wait()
         alignment_fname.append(bam_fname)
 
     if sam_bcf_opts:
