@@ -1105,7 +1105,15 @@ def genotyping(base_fname,
     if not check_files(HISAT2_fnames):
         os.system("wget ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat2/data/grch38.tar.gz; tar xvzf grch38.tar.gz; rm grch38.tar.gz")
         hisat2_inspect = os.path.join(ex_path, "hisat2-inspect")
-        os.system("%s grch38/genome > genome.fa" % hisat2_inspect)
+        with open("genome.fa", "wb") as genome_out:
+            run_command(
+                [
+                    hisat2_inspect,
+                    "grch38/genome",
+                ],
+                stdout=genome_out,
+                check=False,
+            )
         run_command(["samtools", "faidx", "genome.fa"], check=False)
 
     # Check if the pre-existing files (hla*) are compatible with the current parameter setting
