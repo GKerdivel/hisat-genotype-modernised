@@ -40,6 +40,7 @@ from . import hisatgenotype_validation_check as validation_check
 
 """ Flag to turn on file debugging to run sanity checks """
 from hisatgenotype_modules._command_runner import run_command
+import glob
 
 # Needed to check for strings and as compatability with python2
 STRING_TYPES = (str, bytes)
@@ -2141,7 +2142,11 @@ def typing(simulation,
                         test_passed[aligner_type] += 1
 
         if not keep_alignment and remove_alignment_file:
-            os.system("rm %s*" % (alignment_fname))
+            for _cleanup_path in sorted(glob.glob("%s*" % alignment_fname)):
+                try:
+                    os.remove(_cleanup_path)
+                except OSError:
+                    pass
 
     if assembly:
         for f_ in msg_out:

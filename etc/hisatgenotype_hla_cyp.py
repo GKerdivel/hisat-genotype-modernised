@@ -31,6 +31,7 @@ from hisatgenotype_modules._command_runner import spawn_command, run_command
 
 """
 """
+import glob
 def simulate_reads(HLAs,
                    test_HLA_list,
                    simulate_interval):
@@ -1131,7 +1132,11 @@ def genotyping(base_fname,
             delete_hla_files = True
         if base_fname == "hla":
             if delete_hla_files:
-                os.system("rm %s*" % base_fname)
+                for _cleanup_path in sorted(glob.glob("%s*" % base_fname)):
+                    try:
+                        os.remove(_cleanup_path)
+                    except OSError:
+                        pass
     
     # Extract HLA variants, backbone sequence, and other sequeces  
     HLA_fnames = [base_fname+"_backbone.fa",
