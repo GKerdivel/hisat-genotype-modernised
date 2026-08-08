@@ -125,11 +125,38 @@ def build_genotype_genome(base_fname,
                     check=False,
                 )
             assert os.path.exists("%s.txt.gz" % commonvar_fbase)
-            os.system("gzip -cd %s.txt.gz "\
-                         "| awk 'BEGIN{OFS=\"\t\"} "\
-                             "{if($2 ~ /^chr/) {$2 = substr($2, 4)}; "\
-                              "if($2 == \"M\") {$2 = \"MT\"} print}' > %s.txt" \
-                                  % (commonvar_fbase, commonvar_fbase))
+            commonvar_txt = "%s.txt" % commonvar_fbase
+            commonvar_gz = "%s.txt.gz" % commonvar_fbase
+
+            awk_program = (
+                'BEGIN{OFS="\t"} '
+                '{if($2 ~ /^chr/) {$2 = substr($2, 4)}; '
+                'if($2 == "M") {$2 = "MT"} print}'
+            )
+
+            with open(commonvar_txt, "wb") as commonvar_out:
+                gzip_proc = spawn_command(
+                    [
+                        "gzip",
+                        "-cd",
+                        commonvar_gz,
+                    ],
+                    stdout=subprocess.PIPE,
+                )
+
+                awk_proc = spawn_command(
+                    [
+                        "awk",
+                        awk_program,
+                    ],
+                    stdin=gzip_proc.stdout,
+                    stdout=commonvar_out,
+                )
+
+                gzip_proc.stdout.close()
+
+                awk_proc.communicate()
+                gzip_proc.wait()
             extract_cmd = ["hisat2_extract_snps_haplotypes_UCSC.py",
                            "--inter-gap", str(inter_gap),
                            "--intra-gap", str(intra_gap),

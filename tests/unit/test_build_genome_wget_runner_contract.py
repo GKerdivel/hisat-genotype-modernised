@@ -263,37 +263,120 @@ class BuildGenomeWgetRunnerTests(
             [],
         )
 
-    def test_complex_gzip_awk_pipeline_is_untouched(
-        self,
-    ):
-        found = []
+    def test_complex_gzip_awk_pipeline_is_migrated(self):
+        """The formerly deferred gzip/awk pipeline now uses explicit processes."""
 
-        for node in ast.walk(
-            self.tree
-        ):
+        from pathlib import Path
+        import ast
+
+        source = (
+            Path(__file__).resolve().parents[2]
+            / "hisatgenotype_tools"
+            / "hisatgenotype_build_genome.py"
+        )
+
+        tree = ast.parse(
+            source.read_text(
+                encoding="utf-8",
+            ),
+            filename=str(source),
+        )
+
+        def dotted_name(node):
+            if isinstance(node, ast.Name):
+                return node.id
+
+            if isinstance(node, ast.Attribute):
+                prefix = dotted_name(
+                    node.value
+                )
+
+                return (
+                    f"{prefix}.{node.attr}"
+                    if prefix
+                    else node.attr
+                )
+
+            return ""
+
+        shell_pipeline = []
+
+        gzip_spawn = []
+        awk_spawn = []
+
+        for node in ast.walk(tree):
             if not isinstance(
                 node,
                 ast.Call,
             ):
                 continue
 
-            if dotted_name(
+            name = dotted_name(
                 node.func
-            ) != "os.system":
-                continue
-
-            rendered = ast.unparse(
-                node
             )
 
-            if (
-                "gzip -cd" in rendered
-                and "awk" in rendered
+            if name == "os.system":
+                rendered = ast.unparse(
+                    node
+                )
+
+                if (
+                    "gzip -cd" in rendered
+                    and "awk" in rendered
+                ):
+                    shell_pipeline.append(
+                        node
+                    )
+
+            if name != "spawn_command":
+                continue
+
+            if not (
+                node.args
+                and isinstance(
+                    node.args[0],
+                    ast.List,
+                )
+                and node.args[0].elts
             ):
-                found.append(node)
+                continue
+
+            first = node.args[0].elts[0]
+
+            if not (
+                isinstance(
+                    first,
+                    ast.Constant,
+                )
+                and isinstance(
+                    first.value,
+                    str,
+                )
+            ):
+                continue
+
+            if first.value == "gzip":
+                gzip_spawn.append(
+                    node
+                )
+
+            elif first.value == "awk":
+                awk_spawn.append(
+                    node
+                )
 
         self.assertEqual(
-            len(found),
+            shell_pipeline,
+            [],
+        )
+
+        self.assertEqual(
+            len(gzip_spawn),
+            1,
+        )
+
+        self.assertEqual(
+            len(awk_spawn),
             1,
         )
 
