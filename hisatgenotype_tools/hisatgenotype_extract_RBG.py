@@ -34,6 +34,7 @@ from hisatgenotype_modules import hisatgenotype_args as arguments
 # Download RBC data from website                                              #
 # --------------------------------------------------------------------------- #
 """ Symbol for empty nucleotide/sequence """
+from hisatgenotype_modules._command_runner import run_command
 emptySeq = '*'
 skip_seqs = ['AQP3', 'XG', 'KEL'] # In here due to error with only one 
                                   # sequence in tmp fasta file during msf building
@@ -251,17 +252,30 @@ def write_fasta(out_dir,
 
 def run_clustalo(in_file):
     out_file = in_file.replace('.fasta', '.msf')
-    cmd = 'clustalo --in=%s --full --outfmt=msf --out=%s --threads=1 --force' \
-            % (in_file, out_file)
-    os.system(cmd)
+    cmd = [
+        "clustalo",
+        "--in=%s" % in_file,
+        "--full",
+        "--outfmt=msf",
+        "--out=%s" % out_file,
+        "--threads=1",
+        "--force",
+    ]
+    run_command(cmd, check=False)
 
 def run_clustalo_pile(in_file):
     out_file = in_file.replace('.fasta', '.msf')
-    cmd = 'clustalo --in=%s --pileup --outfmt=msf --out=%s --threads=1 --force' \
-            % (in_file, out_file)
-    # cmd = 'clustalw2 -infile=%s -output=GDE -outfile=%s -quiet -case=upper > /dev/null' 
-    #           % (in_file, out_file)
-    os.system(cmd)
+    cmd = [
+        "clustalo",
+        "--in=%s" % in_file,
+        "--pileup",
+        "--outfmt=msf",
+        "--out=%s" % out_file,
+        "--threads=1",
+        "--force",
+    ]
+    # Historical clustalw2 alternative intentionally left disabled.
+    run_command(cmd, check=False)
 
 def write_msf(threads, 
               out_dir, 
