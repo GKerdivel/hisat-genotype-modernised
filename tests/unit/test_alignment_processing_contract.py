@@ -739,7 +739,7 @@ class AlignmentProcessingContractTests(
 
         self.assertEqual(
             dotted_name(sambam.func),
-            "subprocess.Popen",
+            "spawn_command",
         )
 
         self.assertEqual(

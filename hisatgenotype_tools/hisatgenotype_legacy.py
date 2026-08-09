@@ -68,8 +68,8 @@ def align_reads(base_fname,
         print("\t%s" % (' '.join(aligner_cmd)), 
               file=sys.stderr)
 
-    align_proc = subprocess.Popen(aligner_cmd,
-                                  universal_newlines=True,
+    align_proc = spawn_command(aligner_cmd,
+                                  text=True,
                                   stdout=subprocess.PIPE,
                                   stderr=open("/dev/null", 'w'))
 
@@ -78,7 +78,7 @@ def align_reads(base_fname,
                   "view",
                   "-bS",
                   "-"]
-    sambam_proc = subprocess.Popen(sambam_cmd,
+    sambam_proc = spawn_command(sambam_cmd,
                                    stdin=align_proc.stdout,
                                    stdout=open(unsorted_bam_fname, 'w'))
     sambam_proc.communicate()
@@ -178,13 +178,13 @@ def extract_reads(bam_fname,
     if verbose:
         print("\t%s" % ' '.join(bamview_cmd), 
               file=sys.stderr)
-    bamview_proc = subprocess.Popen(bamview_cmd,
+    bamview_proc = spawn_command(bamview_cmd,
                                     stdout=subprocess.PIPE,
                                     stderr=open("/dev/null", 'w'))
 
     sort_read_cmd = ["sort", "-k", "1,1", "-s"] # -s for stable sorting
-    alignview_proc = subprocess.Popen(sort_read_cmd,
-                                      universal_newlines=True,
+    alignview_proc = spawn_command(sort_read_cmd,
+                                      text=True,
                                       stdin  = bamview_proc.stdout,
                                       stdout = subprocess.PIPE,
                                       stderr = open("/dev/null", 'w'))

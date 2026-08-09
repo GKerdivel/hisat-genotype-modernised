@@ -135,7 +135,7 @@ def align_reads(ex_path,
 
     if verbose:
         print(' '.join(aligner_cmd), file=sys.stderr)
-    align_proc = subprocess.Popen(aligner_cmd,
+    align_proc = spawn_command(aligner_cmd,
                                   stdout=subprocess.PIPE,
                                   stderr=open("/dev/null", 'w'))
 
@@ -143,7 +143,7 @@ def align_reads(ex_path,
                   "view",
                   "-bS",
                   "-"]
-    sambam_proc = subprocess.Popen(sambam_cmd,
+    sambam_proc = spawn_command(sambam_cmd,
                                    stdin=align_proc.stdout,
                                    stdout=open("hla_input_unsorted.bam", 'w'),
                                    stderr=open("/dev/null", 'w'))
@@ -422,12 +422,12 @@ def HLA_typing(ex_path,
                     base_locus = left
                     alignview_cmd += ["%s:%d-%d" % (chr, left + 1, right + 1)]
 
-                bamview_proc = subprocess.Popen(alignview_cmd,
+                bamview_proc = spawn_command(alignview_cmd,
                                                 stdout=subprocess.PIPE,
                                                 stderr=open("/dev/null", 'w'))
 
                 sort_read_cmd = ["sort", "-k", "1", "-n"]
-                alignview_proc = subprocess.Popen(sort_read_cmd,
+                alignview_proc = spawn_command(sort_read_cmd,
                                                   stdin=bamview_proc.stdout,
                                                   stdout=subprocess.PIPE,
                                                   stderr=open("/dev/null", 'w'))

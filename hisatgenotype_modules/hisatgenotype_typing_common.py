@@ -1271,13 +1271,13 @@ def get_mpileup(alignview_cmd,
 def get_pair_interdist(alignview_cmd,
                        simulation,
                        verbose):
-    bamview_proc = subprocess.Popen(alignview_cmd,
-                                    universal_newlines = True,
+    bamview_proc = spawn_command(alignview_cmd,
+                                    text = True,
                                     stdout = subprocess.PIPE,
                                     stderr = open("/dev/null", 'w'))
     sort_read_cmd = ["sort", "-k", "1,1", "-s"] # -s for stable sorting
-    alignview_proc = subprocess.Popen(sort_read_cmd,
-                                      universal_newlines = True,
+    alignview_proc = spawn_command(sort_read_cmd,
+                                      text = True,
                                       stdin  = bamview_proc.stdout,
                                       stdout = subprocess.PIPE,
                                       stderr = open("/dev/null", 'w'))

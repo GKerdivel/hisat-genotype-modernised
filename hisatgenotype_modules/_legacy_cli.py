@@ -209,12 +209,12 @@ def reads_from_bam(bam_fname,
                    "%s:%d-%d" % (chr, left+1, right+1)]
     if verbose:
         print("\t%s" % ' '.join(bamview_cmd), file=sys.stderr)
-    bamview_proc = subprocess.Popen(bamview_cmd,
+    bamview_proc = spawn_command(bamview_cmd,
                                     stdout=subprocess.PIPE,
                                     stderr=open("/dev/null", 'w'))
 
     sort_read_cmd = ["sort", "-k", "1,1", "-s"] # -s for stable sorting
-    alignview_proc = subprocess.Popen(sort_read_cmd,
+    alignview_proc = spawn_command(sort_read_cmd,
                                       stdin=bamview_proc.stdout,
                                       stdout=subprocess.PIPE,
                                       stderr=open("/dev/null", 'w'))

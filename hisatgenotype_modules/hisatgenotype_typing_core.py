@@ -39,7 +39,7 @@ from . import hisatgenotype_assembly_graph as assembly_graph
 from . import hisatgenotype_validation_check as validation_check
 
 """ Flag to turn on file debugging to run sanity checks """
-from hisatgenotype_modules._command_runner import run_command
+from hisatgenotype_modules._command_runner import run_command, spawn_command
 import glob
 
 # Needed to check for strings and as compatability with python2
@@ -455,14 +455,14 @@ def typing(simulation,
                 else:
                     pair_interdist = None
 
-                bamview_proc = subprocess.Popen(alignview_cmd,
-                                                universal_newlines = True,
+                bamview_proc = spawn_command(alignview_cmd,
+                                                text = True,
                                                 stdout = subprocess.PIPE,
                                                 stderr = open("/dev/null", 'w'))
 
                 sort_read_cmd = ["sort", "-k", "1,1", "-s"] # -s for stable sorting
-                alignview_proc = subprocess.Popen(sort_read_cmd,
-                                                  universal_newlines = True,
+                alignview_proc = spawn_command(sort_read_cmd,
+                                                  text = True,
                                                   stdin  = bamview_proc.stdout,
                                                   stdout = subprocess.PIPE,
                                                   stderr = open("/dev/null", 'w'))
