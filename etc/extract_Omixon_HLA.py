@@ -21,6 +21,7 @@
 
 
 import sys, os, subprocess, glob
+from hisatgenotype_modules._command_runner import spawn_command
 
 if __name__ == '__main__':
     hla_list = ["A", "B", "C", "DQA1", "DQB1", "DRB1"]
@@ -54,7 +55,7 @@ if __name__ == '__main__':
     for fname in omixon_fnames:
         genome = fname.split("/")[1].split("_HLA")[0]
         view_cmd = ["gzip", "-cd", fname]
-        proc = subprocess.Popen(view_cmd, stdout=subprocess.PIPE, stderr=open("/dev/null", 'w'))
+        proc = spawn_command(view_cmd, stdout=subprocess.PIPE, stderr=open("/dev/null", 'w'))
         allele_count = {}
         prev_allele1, prev_allele2 = "", ""
         for line in proc.stdout:

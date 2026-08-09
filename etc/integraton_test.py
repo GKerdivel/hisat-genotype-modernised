@@ -22,6 +22,7 @@
 import sys
 import os
 import subprocess
+from hisatgenotype_modules._command_runner import spawn_command
 
 # --------------------------------------------------------------------------- #
 # Basic internal tests for HISATgenotypte proper function and data            #
@@ -33,8 +34,8 @@ def test_basic():
                 '--locus-list', 'A', 
                 '--debug', '"basic,test_size:5,set_seed:101"']
     try:
-        proc = subprocess.Popen(script,
-                                universal_newlines = True,
+        proc = spawn_command(script,
+                                text=True,
                                 stdout = subprocess.PIPE,
                                 stderr = open("/dev/null", 'w'))
 
@@ -76,8 +77,8 @@ def test_assembly():
                 '--assembly',
                 '--debug', '"basic,test_size:1,set_seed:101"']
     try:
-        proc = subprocess.Popen(script,
-                                universal_newlines = True,
+        proc = spawn_command(script,
+                                text=True,
                                 stdout = subprocess.PIPE,
                                 stderr = open("/dev/null", 'w'))
 

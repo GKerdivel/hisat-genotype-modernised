@@ -30,6 +30,7 @@ import operator
 import glob
 from argparse import ArgumentParser, FileType
 from pathlib import Path
+from hisatgenotype_modules._command_runner import spawn_command
 
 def _mkdir_compat(path):
     """Create a directory while preserving ignored mkdir failures."""
@@ -63,7 +64,7 @@ def get_html(url):
     download_cmd = ["wget",
                     "-O", "-",
                     url]
-    proc = subprocess.Popen(download_cmd,
+    proc = spawn_command(download_cmd,
                             stdout=subprocess.PIPE,
                             stderr=open("/dev/null", 'w'))
 

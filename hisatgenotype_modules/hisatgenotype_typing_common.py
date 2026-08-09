@@ -1114,8 +1114,8 @@ def align_reads(aligner,
     if verbose >= 1:
         print(' '.join(aligner_cmd), file=sys.stderr)
 
-    align_proc = subprocess.Popen(aligner_cmd,
-                                  universal_newlines = True,
+    align_proc = spawn_command(aligner_cmd,
+                                  text = True,
                                   stdout = subprocess.PIPE,
                                   stderr = open("/dev/null", 'w'))
    
@@ -1150,8 +1150,8 @@ def get_mpileup(alignview_cmd,
     for i in range(ref_seq_len):
         mpileup.append([[], {}])
         
-    proc = subprocess.Popen(alignview_cmd,
-                            universal_newlines = True,
+    proc = spawn_command(alignview_cmd,
+                            text=True,
                             stdout = subprocess.PIPE,
                             stderr = open("/dev/null", 'w'))
 

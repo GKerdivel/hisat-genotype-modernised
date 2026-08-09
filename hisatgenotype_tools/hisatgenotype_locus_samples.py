@@ -30,6 +30,7 @@ import glob
 from argparse import ArgumentParser, FileType
 from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
 from hisatgenotype_modules import hisatgenotype_args as arguments
+from hisatgenotype_modules._command_runner import spawn_command
 
 
 # Platinum genomes - CEPH pedigree (17 family members)
@@ -207,8 +208,8 @@ def worker(lock,
             print(' '.join(test_hla_cmd), file=sys.stderr)
             lock.release()
 
-        proc = subprocess.Popen(test_hla_cmd, 
-                                universal_newlines=True,
+        proc = spawn_command(test_hla_cmd,
+                                text=True,
                                 stdout=subprocess.PIPE, 
                                 stderr=subprocess.STDOUT)
         test_alleles = set()

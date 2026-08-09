@@ -29,6 +29,7 @@ from copy import deepcopy
 from argparse import ArgumentParser, FileType
 from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
 from hisatgenotype_modules import hisatgenotype_args as arguments
+from hisatgenotype_modules._command_runner import spawn_command
 
 
 _OPENPYXL_MODULE = None
@@ -211,8 +212,8 @@ def get_flanking_seqs(seq,
                        "--no-unal",
                         "-x", "grch38/genome",
                         "-c", seq]
-        align_proc = subprocess.Popen(aligner_cmd,
-                                      universal_newlines=True,
+        align_proc = spawn_command(aligner_cmd,
+                                      text=True,
                                       stdout=subprocess.PIPE,
                                       stderr=open("/dev/null", 'w'))
         chr, left, right, strand = "", -1, -1, '+'
@@ -243,8 +244,8 @@ def get_flanking_seqs(seq,
                            "%s:%d-%d" % (chr, 
                                          max(1, left - flank_len), 
                                          left - 1)]
-        extract_seq_proc = subprocess.Popen(extract_seq_cmd,
-                                            universal_newlines = True,
+        extract_seq_proc = spawn_command(extract_seq_cmd,
+                                            text=True,
                                             stdout=subprocess.PIPE,
                                             stderr=open("/dev/null", 'w'))
         for line in extract_seq_proc.stdout:
@@ -256,8 +257,8 @@ def get_flanking_seqs(seq,
                        "faidx", 
                        "genome.fa", 
                        "%s:%d-%d" % (chr, right, right + flank_len - 1)]
-    extract_seq_proc = subprocess.Popen(extract_seq_cmd,
-                                        universal_newlines=True,
+    extract_seq_proc = spawn_command(extract_seq_cmd,
+                                        text=True,
                                         stdout=subprocess.PIPE,
                                         stderr=open("/dev/null", 'w'))
     for line in extract_seq_proc.stdout:

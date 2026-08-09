@@ -452,8 +452,8 @@ def extract_vars(base_fname,
                                    "faidx", 
                                    "%s/genome.fa" % ix_dir, 
                                    "%s:%d-%d" % (chr, left1, left2)]
-                extract_seq_proc = subprocess.Popen(extract_seq_cmd,
-                                                    universal_newlines = True,
+                extract_seq_proc = spawn_command(extract_seq_cmd,
+                                                    text=True,
                                                     stdout = subprocess.PIPE,
                                                     stderr = open("/dev/null", 'w'))
                 for line in extract_seq_proc.stdout:
@@ -465,8 +465,8 @@ def extract_vars(base_fname,
                                "faidx", 
                                "%s/genome.fa" % ix_dir, 
                                "%s:%d-%d" % (chr, right, right + ext_seq_len - 1)]
-            extract_seq_proc = subprocess.Popen(extract_seq_cmd,
-                                                universal_newlines = True,
+            extract_seq_proc = spawn_command(extract_seq_cmd,
+                                                text=True,
                                                 stdout = subprocess.PIPE,
                                                 stderr = open("/dev/null", 'w'))
             for line in extract_seq_proc.stdout:
@@ -1479,8 +1479,8 @@ def extract_reads(base_fname,    # Base file name of genome to use
                 print("\t\trunning", ' '.join(aligner_cmd), 
                       file=sys.stderr)
 
-            align_proc = subprocess.Popen(aligner_cmd,
-                                          universal_newlines = True,
+            align_proc = spawn_command(aligner_cmd,
+                                          text=True,
                                           stdout = subprocess.PIPE,
                                           stderr = open("/dev/null", 'w'))
 

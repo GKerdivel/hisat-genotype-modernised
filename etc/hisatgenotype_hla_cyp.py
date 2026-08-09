@@ -432,7 +432,7 @@ def HLA_typing(ex_path,
                                                   stdout=subprocess.PIPE,
                                                   stderr=open("/dev/null", 'w'))
             else:
-                alignview_proc = subprocess.Popen(alignview_cmd,
+                alignview_proc = spawn_command(alignview_cmd,
                                              stdout=subprocess.PIPE,
                                              stderr=open("/dev/null", 'w'))
 

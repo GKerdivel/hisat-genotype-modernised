@@ -467,8 +467,8 @@ def typing(simulation,
                                                   stdout = subprocess.PIPE,
                                                   stderr = open("/dev/null", 'w'))
             else:
-                alignview_proc = subprocess.Popen(alignview_cmd,
-                                                  universal_newlines = True,
+                alignview_proc = spawn_command(alignview_cmd,
+                                                  text=True,
                                                   stdout = subprocess.PIPE,
                                                   stderr = open("/dev/null", 'w'))
 
@@ -2183,8 +2183,8 @@ def read_backbone_alleles(genotype_genome, refGene_loci, Genes):
         seq_extract_cmd = ["samtools", "faidx", "%s.fa" % genotype_genome, genome_loci]
 
         length = right - left + 1
-        proc = subprocess.Popen(seq_extract_cmd, 
-                                universal_newlines = True,
+        proc = spawn_command(seq_extract_cmd,
+                                text=True,
                                 stdout = subprocess.PIPE, 
                                 stderr = open("/dev/null", 'w'))
         seq = ""

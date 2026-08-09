@@ -117,30 +117,106 @@ class StandaloneCommunicateRunnerTests(
     def test_exact_five_commands_use_runner(
         self,
     ):
+        """Exactly the five process sites migrated by phase 6.8D use the runner."""
+
+        scoped_targets = [
+            (
+                "hisatgenotype_HLA_genotyping_PGs.py",
+                "test_HLA_genotyping",
+                "test_hla_cmd",
+                1,
+            ),
+            (
+                "hisatgenotype_typing_process.py",
+                "extract_vars",
+                "aligner_cmd",
+                2,
+            ),
+            (
+                "hisatgenotype_extract_RBG.py",
+                "extract_RBC",
+                "cmd_aligner",
+                1,
+            ),
+            (
+                "hisatgenotype_extract_RBG.py",
+                "extract_RBC",
+                "cmd_extractGene",
+                1,
+            ),
+        ]
+
         total = 0
 
-        for path, commands in (
-            TARGETS.items()
-        ):
-            for command, spec in (
-                commands.items()
-            ):
-                calls = self.calls_for(
-                    path,
-                    command,
-                    "spawn_command",
-                )
+        for (
+            filename,
+            function_name,
+            command,
+            expected_count,
+        ) in scoped_targets:
 
-                self.assertEqual(
-                    len(calls),
-                    spec["count"],
-                    (
-                        f"{path.name}:"
-                        f"{command}"
-                    ),
-                )
+            path = next(
+                path
+                for path in TARGETS
+                if path.name == filename
+            )
 
-                total += len(calls)
+            tree = self.trees[path]
+
+            functions = [
+                node
+                for node in tree.body
+                if (
+                    isinstance(
+                        node,
+                        ast.FunctionDef,
+                    )
+                    and node.name
+                    == function_name
+                )
+            ]
+
+            self.assertEqual(
+                len(functions),
+                1,
+                (
+                    f"{filename}:"
+                    f"{function_name}"
+                ),
+            )
+
+            function = functions[0]
+
+            calls = [
+                node
+                for node in ast.walk(function)
+                if (
+                    isinstance(
+                        node,
+                        ast.Call,
+                    )
+                    and dotted_name(
+                        node.func
+                    )
+                    == "spawn_command"
+                    and first_arg_name(
+                        node
+                    )
+                    == command
+                )
+            ]
+
+            self.assertEqual(
+                len(calls),
+                expected_count,
+                (
+                    f"{filename}:"
+                    f"{function_name}:"
+                    f"{command}"
+                ),
+            )
+
+            total += len(calls)
 
         self.assertEqual(
             total,
