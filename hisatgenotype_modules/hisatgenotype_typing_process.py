@@ -365,8 +365,8 @@ def extract_vars(base_fname,
         aligner_cmd += ["--no-unal",
                         "-x", "%s/grch38/genome" % ix_dir,
                         "-f", "%s/%s_gen.fasta" % (fasta_dname, gene)]
-        align_proc = subprocess.Popen(aligner_cmd,
-                                      universal_newlines = True,
+        align_proc = spawn_command(aligner_cmd,
+                                      text = True,
                                       stdout = subprocess.PIPE,
                                       stderr = open("/dev/null", 'w'))
         allele_id   = ""
@@ -947,8 +947,8 @@ def extract_vars(base_fname,
                         "-x", "%s/grch38/genome" % ix_dir,
                         "-f", 
                         "-c", "%s" % ref_backbone_seq.replace('.', '')]
-        align_proc = subprocess.Popen(aligner_cmd,
-                                      universal_newlines = True,
+        align_proc = spawn_command(aligner_cmd,
+                                      text = True,
                                       stdout = subprocess.PIPE,
                                       stderr = open("/dev/null", 'w'))
         best_chr   = ""

@@ -25,6 +25,7 @@ import inspect
 import random
 from argparse import ArgumentParser, FileType
 import hisatgenotype_args as arguments
+from hisatgenotype_modules._command_runner import spawn_command
 
 # Gold Standard (experimentally verified, a lot of literature, ...)
 gold_allele_info = {
@@ -116,7 +117,7 @@ def test_HLA_genotyping(reference_type,
             if verbose:
                 print(' '.join(test_hla_cmd), file=sys.stderr)
             
-            proc = subprocess.Popen(test_hla_cmd, stdout=subprocess.PIPE, stderr=open("/dev/null", 'w'))
+            proc = spawn_command(test_hla_cmd, stdout=subprocess.PIPE, stderr=open("/dev/null", 'w'))
             num_test += 2
             test_alleles = set()
             for line in proc.stdout:

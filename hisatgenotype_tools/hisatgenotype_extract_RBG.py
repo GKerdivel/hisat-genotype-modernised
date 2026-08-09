@@ -34,7 +34,7 @@ from hisatgenotype_modules import hisatgenotype_args as arguments
 # Download RBC data from website                                              #
 # --------------------------------------------------------------------------- #
 """ Symbol for empty nucleotide/sequence """
-from hisatgenotype_modules._command_runner import run_command
+from hisatgenotype_modules._command_runner import run_command, spawn_command
 emptySeq = '*'
 skip_seqs = ['AQP3', 'XG', 'KEL'] # In here due to error with only one 
                                   # sequence in tmp fasta file during msf building
@@ -797,8 +797,8 @@ def extract_RBC(out_dir,
         upstream     = cds_start - 1
         downstream   = len(ref) - cds_end
 
-        align_proc = subprocess.Popen(cmd_aligner,
-                                      universal_newlines = True,
+        align_proc = spawn_command(cmd_aligner,
+                                      text = True,
                                       stdout=subprocess.PIPE,
                                       stderr=open("/dev/null", 'w'))
 
@@ -864,8 +864,8 @@ def extract_RBC(out_dir,
                            'faidx', 
                            'genome.fa', 
                            '%s:%d-%d' % (genechr, genestart, geneend)]
-        extract_proc = subprocess.Popen(cmd_extractGene,
-                                        universal_newlines = True,
+        extract_proc = spawn_command(cmd_extractGene,
+                                        text = True,
                                         stdout=subprocess.PIPE,
                                         stderr=open("/dev/null", 'w'))
         for line in extract_proc.stdout:
