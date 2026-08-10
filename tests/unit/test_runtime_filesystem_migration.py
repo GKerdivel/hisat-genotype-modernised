@@ -208,7 +208,7 @@ class RuntimeFilesystemMigrationTests(unittest.TestCase):
                     "DaehwanKimLab/"
                     "hisatgenotype_db.git",
                 ],
-                check=False,
+                check=True,
             )
 
             move_call.assert_called_once_with(

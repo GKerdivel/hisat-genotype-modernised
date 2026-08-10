@@ -527,11 +527,11 @@ def download_genome_and_index(destination):
                 "wget",
                 "ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat2/data/grch38.tar.gz",
             ],
-            check=False,
+            check=True,
         )
         run_command(
             ["tar", "xvzf", "grch38.tar.gz"],
-            check=False,
+            check=True,
         )
         run_command(
             ["rm", "grch38.tar.gz"],
@@ -541,15 +541,15 @@ def download_genome_and_index(destination):
             run_command(
                 ["hisat2-inspect", "grch38/genome"],
                 stdout=genome_out,
-                check=False,
+                check=True,
             )
         run_command(
             ["samtools", "faidx", "genome.fa"],
-            check=False,
+            check=True,
         )
         run_command(
             ["mv", "grch38", destination],
-            check=False,
+            check=True,
         )
         run_command(
             [
@@ -558,7 +558,7 @@ def download_genome_and_index(destination):
                 "genome.fa.fai",
                 destination,
             ],
-            check=False,
+            check=True,
         )
 
 @locking
@@ -569,7 +569,7 @@ def download_genotype_genome(destination):
             "wget",
             "ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat-genotype/data/genotype_genome_20180128.tar.gz",
         ],
-        check=False,
+        check=True,
     )
     run_command(
         [
@@ -577,7 +577,7 @@ def download_genotype_genome(destination):
             "xvzf",
             "genotype_genome_20180128.tar.gz",
         ],
-        check=False,
+        check=True,
     )
     run_command(
         [
@@ -602,14 +602,14 @@ def download_genotype_genome(destination):
             *genotype_genome_matches,
             destination,
         ],
-        check=False,
+        check=True,
     )
 
 """ This will clone the HISATgenotype database """
 @locking
 def clone_hisatgenotype_database(destination):
     if not os.path.exists("%s/hisatgenotype_db" % destination):
-        run_command(["git", "clone", "https://github.com/DaehwanKimLab/hisatgenotype_db.git"], check=False)
+        run_command(["git", "clone", "https://github.com/DaehwanKimLab/hisatgenotype_db.git"], check=True)
         _move_path_compat("hisatgenotype_db", destination)
 
 """ Extracts a database if it doesn't exsist """

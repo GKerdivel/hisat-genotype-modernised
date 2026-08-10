@@ -242,9 +242,50 @@ class SimpleShellArgvRunnerContractTests(
             expected,
         )
 
-    def test_check_false_is_explicit(
+    def test_check_policy_is_explicit(
         self,
     ):
+        expected = {
+            (
+                "etc/hisatgenotype_hla_cyp.py",
+                (
+                    "git",
+                    "clone",
+                    "https://github.com/jrob119/IMGTHLA.git",
+                ),
+            ): False,
+            (
+                "etc/hisatgenotype_hla_cyp.py",
+                (
+                    "samtools",
+                    "faidx",
+                    "genome.fa",
+                ),
+            ): False,
+            (
+                "hisatgenotype_modules/"
+                "hisatgenotype_typing_common.py",
+                (
+                    "samtools",
+                    "faidx",
+                    "genome.fa",
+                ),
+            ): True,
+            (
+                "hisatgenotype_modules/"
+                "hisatgenotype_typing_common.py",
+                (
+                    "git",
+                    "clone",
+                    "https://github.com/"
+                    "DaehwanKimLab/"
+                    "hisatgenotype_db.git",
+                ),
+            ): True,
+        }
+
+        observed = {}
+
         for path, call, command in (
             self.target_runner_calls()
         ):
@@ -265,10 +306,42 @@ class SimpleShellArgvRunnerContractTests(
                 ast.Constant,
             )
 
+            relative = str(
+                path.relative_to(ROOT)
+            )
+
+            key = (
+                relative,
+                command,
+            )
+
+            self.assertIn(
+                key,
+                expected,
+                (
+                    "Unexpected target call",
+                    key,
+                ),
+            )
+
+            observed[key] = (
+                checks[0].value
+            )
+
             self.assertIs(
                 checks[0].value,
-                False,
+                expected[key],
+                (
+                    key,
+                    "expected check=%s"
+                    % expected[key],
+                ),
             )
+
+        self.assertEqual(
+            observed,
+            expected,
+        )
 
     def test_streams_remain_inherited(
         self,

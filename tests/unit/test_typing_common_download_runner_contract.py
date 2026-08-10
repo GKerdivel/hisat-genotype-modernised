@@ -119,7 +119,7 @@ class TypingCommonDownloadContractTests(
             4,
         )
 
-    def test_all_commands_ignore_return_code(
+    def test_required_commands_fail_fast_and_cleanup_remains_best_effort(
         self,
     ):
         for name in (
@@ -131,8 +131,7 @@ class TypingCommonDownloadContractTests(
             ):
                 keywords = {
                     item.arg: item.value
-                    for item
-                    in call.keywords
+                    for item in call.keywords
                 }
 
                 self.assertIn(
@@ -145,9 +144,34 @@ class TypingCommonDownloadContractTests(
                     ast.Constant,
                 )
 
+                argv = (
+                    call.args[0]
+                    if call.args
+                    else None
+                )
+
+                is_cleanup = (
+                    isinstance(
+                        argv,
+                        ast.List,
+                    )
+                    and argv.elts
+                    and isinstance(
+                        argv.elts[0],
+                        ast.Constant,
+                    )
+                    and argv.elts[0].value
+                    == "rm"
+                )
+
                 self.assertIs(
                     keywords["check"].value,
-                    False,
+                    not is_cleanup,
+                    (
+                        f"{name}:"
+                        f"{call.lineno}: "
+                        f"{ast.unparse(argv)}"
+                    ),
                 )
 
     def test_no_shell_option(
