@@ -223,12 +223,12 @@ def samtools_caller(bam_fname,
     if not os.path.exists(bam_sort_fname):
         run_command(
             sort_cmd,
-            check=False,
+            check=True,
         )
     if not os.path.exists('%s.fai' % genome_fname):
         run_command(
             genome_index_cmd,
-            check=False,
+            check=True,
         )
     bcf_in = spawn_command(
         bcf_call_cmd_in,

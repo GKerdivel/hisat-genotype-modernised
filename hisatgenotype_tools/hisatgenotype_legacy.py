@@ -100,7 +100,7 @@ def align_reads(base_fname,
               file=sys.stderr)
     bamsort_proc = run_command(
         bamsort_cmd,
-        check=False,
+        check=True,
     ).returncode
     os.remove(unsorted_bam_fname)
 
@@ -120,7 +120,7 @@ def index_bam(bam_fname,
         print("\t%s" % ' '.join(bamindex_cmd), file=sys.stderr)
     bamindex_proc = run_command(
         bamindex_cmd,
-        check=False,
+        check=True,
     ).returncode
 
 def extract_reads(bam_fname,

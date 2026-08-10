@@ -410,7 +410,7 @@ def HLA_typing(ex_path,
                 alignview_cmd += ["hla_input.bam"]
             else:
                 if not os.path.exists(alignment_fname + ".bai"):
-                    run_command(["samtools", "index", alignment_fname], check=False)
+                    run_command(["samtools", "index", alignment_fname], check=True)
                 alignview_cmd += [alignment_fname]
             base_locus = 0
             if index_type == "graph":

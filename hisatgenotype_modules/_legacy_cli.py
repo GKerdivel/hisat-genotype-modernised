@@ -148,7 +148,7 @@ def index_bam(bam_fname,
               file=sys.stderr)
     bamindex_proc = run_command(
         bamindex_cmd,
-        check=False,
+        check=True,
     ).returncode
 
 """ Builds read file from the SAM lines that overlap the locus regions """

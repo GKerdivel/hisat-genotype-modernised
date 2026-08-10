@@ -142,7 +142,7 @@ class SamtoolsIndexRunnerContractTests(
                 path,
             )
 
-    def test_check_false_is_preserved(
+    def test_check_true_is_required(
         self,
     ):
         for path, tree in self.trees.items():
@@ -170,7 +170,7 @@ class SamtoolsIndexRunnerContractTests(
 
             self.assertIs(
                 checks[0].value,
-                False,
+                True,
             )
 
     def test_no_stream_redirection_added(

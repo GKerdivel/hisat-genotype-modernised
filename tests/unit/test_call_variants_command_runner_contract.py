@@ -149,7 +149,7 @@ class CallVariantsRunnerContractTests(
 
                 self.assertIs(
                     check.value,
-                    False,
+                    True,
                 )
 
     def test_pipeline_uses_spawn_runner(

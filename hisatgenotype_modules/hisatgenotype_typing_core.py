@@ -431,7 +431,7 @@ def typing(simulation,
                 return var_id, novel_var_count + 1
 
             if not os.path.exists(alignment_fname + ".bai"):
-                run_command(["samtools", "index", alignment_fname], check=False)
+                run_command(["samtools", "index", alignment_fname], check=True)
             # Read alignments
             alignview_cmd = ["samtools", "view", alignment_fname]
             base_locus = 0

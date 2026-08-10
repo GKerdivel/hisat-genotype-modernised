@@ -442,7 +442,7 @@ class AlignmentProcessingContractTests(
 
         self.assertEqual(total, 7)
 
-    def test_index_helpers_use_unchecked_blocking_calls(
+    def test_index_helpers_use_checked_blocking_calls(
         self,
     ) -> None:
         targets = (
@@ -479,7 +479,7 @@ class AlignmentProcessingContractTests(
 
             self.assertIs(
                 check_value.value,
-                False,
+                True,
             )
 
             parents = parent_map(tree)
@@ -759,7 +759,7 @@ class AlignmentProcessingContractTests(
 
         self.assertIs(
             check_value.value,
-            False,
+            True,
         )
 
         parents = parent_map(tree)
