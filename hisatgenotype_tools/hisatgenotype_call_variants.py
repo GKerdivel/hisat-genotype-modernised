@@ -6,7 +6,7 @@ from multiprocessing import Pool
 from argparse import ArgumentParser
 from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
 from hisatgenotype_modules import hisatgenotype_args as arguments
-from hisatgenotype_modules._command_runner import run_command, spawn_command
+from hisatgenotype_modules._command_runner import run_command, spawn_command, check_pipeline_returncodes
 
 
 """ WORK IN PROGRESS
@@ -238,6 +238,10 @@ def samtools_caller(bam_fname,
         bcf_call_cmd_out,
         stdin=bcf_in.stdout,
     )
+    bcf_in.stdout.close()
+    bcf_out.wait()
+    bcf_in.wait()
+    check_pipeline_returncodes(bcf_in, bcf_out)
 
 def record_variants(aligner,
                     is_fastq,
@@ -291,6 +295,7 @@ def record_variants(aligner,
 
             samtools_proc.communicate()
             aligner_proc.wait()
+            check_pipeline_returncodes(aligner_proc, samtools_proc)
         alignment_fname.append(bam_fname)
 
     if sam_bcf_opts:

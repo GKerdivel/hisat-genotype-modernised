@@ -21,7 +21,7 @@
 
 
 import sys, os, subprocess, glob
-from hisatgenotype_modules._command_runner import spawn_command
+from hisatgenotype_modules._command_runner import spawn_command, check_process_returncode
 
 if __name__ == '__main__':
     hla_list = ["A", "B", "C", "DQA1", "DQB1", "DRB1"]
@@ -97,6 +97,8 @@ if __name__ == '__main__':
             prev_allele1, prev_allele2 = allele1, allele2
 
             print("%s\t%s\t%s" % (genome, allele1, allele2))
+        proc.wait()
+        check_process_returncode(proc)
 
     print("Omixon")
     for gene, alleles in omixon_alleles.items():

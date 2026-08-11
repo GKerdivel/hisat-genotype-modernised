@@ -35,7 +35,7 @@ from datetime import datetime, date, time
 from argparse import ArgumentParser, FileType
 from .hisatgenotype_typing_core import genotyping_locus
 from .hisatgenotype_typing_process import extract_reads, extract_vars
-from ._command_runner import run_command, spawn_command
+from ._command_runner import run_command, spawn_command, check_pipeline_returncodes, check_process_returncode
 
 # --------------------------------------------------------------------------- #
 # Auxillary functions for wraper script                                       #
@@ -218,6 +218,7 @@ def reads_from_bam(bam_fname,
                                       stdin=bamview_proc.stdout,
                                       stdout=subprocess.PIPE,
                                       stderr=open("/dev/null", 'w'))
+    bamview_proc.stdout.close()
 
     prev_read_name = ""
     extract_read   = False
@@ -254,6 +255,9 @@ def reads_from_bam(bam_fname,
                 read2 = [typing_common.reverse_complement(read), qual[::-1]]
             else:
                 read2 = [read, qual]
+    alignview_proc.wait()
+    bamview_proc.wait()
+    check_pipeline_returncodes(bamview_proc, alignview_proc)
 
     if extract_read:
         if paired:
@@ -264,8 +268,12 @@ def reads_from_bam(bam_fname,
             write_read(gzip1_proc, prev_read_name, read1[0], read1[1])
 
     gzip1_proc.stdin.close()
+    gzip1_proc.wait()
+    check_process_returncode(gzip1_proc)
     if paired:
         gzip2_proc.stdin.close()
+        gzip2_proc.wait()
+        check_process_returncode(gzip2_proc)
 
     return read_fnames  
 

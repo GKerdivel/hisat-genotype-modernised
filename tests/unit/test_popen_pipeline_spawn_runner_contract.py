@@ -496,32 +496,164 @@ class PopenPipelineRunnerTests(
                         "subprocess.PIPE",
                     )
 
-    def test_historical_lifecycle_primitives_not_added(
+    def test_pipeline_lifecycle_is_fully_hardened(
         self,
     ):
-        forbidden = {
-            "align_proc.stdout.close",
-            "bamview_proc.stdout.close",
-            "align_proc.wait",
-            "bamview_proc.wait",
-        }
+        from pathlib import Path
 
-        for path, (
-            tree,
-            _parents,
-        ) in self.data.items():
-            calls = {
-                dotted_name(node.func)
-                for node in ast.walk(tree)
-                if isinstance(
-                    node,
-                    ast.Call,
+        root = (
+            Path(__file__)
+            .resolve()
+            .parents[2]
+        )
+
+        pipelines = (
+            (
+                "etc/hisatgenotype_hla_cyp.py",
+                "align_reads",
+                "align_proc",
+                "sambam_proc",
+            ),
+            (
+                "etc/hisatgenotype_hla_cyp.py",
+                "HLA_typing",
+                "bamview_proc",
+                "alignview_proc",
+            ),
+            (
+                "hisatgenotype_modules/"
+                "_legacy_cli.py",
+                "reads_from_bam",
+                "bamview_proc",
+                "alignview_proc",
+            ),
+            (
+                "hisatgenotype_modules/"
+                "hisatgenotype_typing_common.py",
+                "align_reads",
+                "align_proc",
+                "sambam_proc",
+            ),
+            (
+                "hisatgenotype_modules/"
+                "hisatgenotype_typing_common.py",
+                "get_pair_interdist",
+                "bamview_proc",
+                "alignview_proc",
+            ),
+            (
+                "hisatgenotype_modules/"
+                "hisatgenotype_typing_core.py",
+                "typing",
+                "bamview_proc",
+                "alignview_proc",
+            ),
+            (
+                "hisatgenotype_tools/"
+                "hisatgenotype_legacy.py",
+                "align_reads",
+                "align_proc",
+                "sambam_proc",
+            ),
+            (
+                "hisatgenotype_tools/"
+                "hisatgenotype_legacy.py",
+                "extract_reads",
+                "bamview_proc",
+                "alignview_proc",
+            ),
+        )
+
+        def function_for(
+            relative,
+            function_name,
+        ):
+            path = root / relative
+
+            tree = ast.parse(
+                path.read_text(
+                    encoding="utf-8",
+                ),
+                filename=str(path),
+            )
+
+            found = [
+                node
+                for node in tree.body
+                if (
+                    isinstance(
+                        node,
+                        ast.FunctionDef,
+                    )
+                    and node.name
+                    == function_name
                 )
-            }
+            ]
 
-            self.assertFalse(
-                calls & forbidden,
-                path.name,
+            self.assertEqual(
+                len(found),
+                1,
+                (
+                    relative,
+                    function_name,
+                ),
+            )
+
+            return found[0]
+
+        for (
+            relative,
+            function_name,
+            producer,
+            consumer,
+        ) in pipelines:
+
+            function = function_for(
+                relative,
+                function_name,
+            )
+
+            checks = [
+                node
+                for node in ast.walk(
+                    function
+                )
+                if (
+                    isinstance(
+                        node,
+                        ast.Call,
+                    )
+                    and dotted_name(
+                        node.func
+                    )
+                    == "check_pipeline_returncodes"
+                    and len(
+                        node.args
+                    ) == 2
+                    and isinstance(
+                        node.args[0],
+                        ast.Name,
+                    )
+                    and isinstance(
+                        node.args[1],
+                        ast.Name,
+                    )
+                    and node.args[0].id
+                    == producer
+                    and node.args[1].id
+                    == consumer
+                )
+            ]
+
+            self.assertEqual(
+                len(checks),
+                1,
+                (
+                    relative,
+                    function_name,
+                    producer,
+                    consumer,
+                ),
             )
 
     def test_return_codes_remain_unchecked(

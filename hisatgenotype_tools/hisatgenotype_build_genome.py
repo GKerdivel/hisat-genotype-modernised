@@ -22,7 +22,7 @@
 import os
 import sys
 import subprocess
-from hisatgenotype_modules._command_runner import run_command, spawn_command
+from hisatgenotype_modules._command_runner import run_command, spawn_command, check_process_returncode, check_pipeline_returncodes
 import re
 import shutil
 import inspect
@@ -93,6 +93,7 @@ def build_genotype_genome(base_fname,
                                     stdout=open("/dev/null", 'w'), 
                                     stderr=open("/dev/null", 'w'))
             proc.communicate()
+            check_process_returncode(proc)
             if not typing_common.check_files(CLINVAR_fnames):
                 print("Error: extract variants from clinvar failed!", 
                       file=sys.stderr)
@@ -157,6 +158,7 @@ def build_genotype_genome(base_fname,
 
                 awk_proc.communicate()
                 gzip_proc.wait()
+                check_pipeline_returncodes(gzip_proc, awk_proc)
             extract_cmd = ["hisat2_extract_snps_haplotypes_UCSC.py",
                            "--inter-gap", str(inter_gap),
                            "--intra-gap", str(intra_gap),
@@ -169,6 +171,7 @@ def build_genotype_genome(base_fname,
                                     stdout=open("/dev/null", 'w'), 
                                     stderr=open("/dev/null", 'w'))
             proc.communicate()
+            check_process_returncode(proc)
             if not typing_common.check_files(commonvar_fnames):
                 print("Error: extract variants from clinvar failed!", 
                       file=sys.stderr)

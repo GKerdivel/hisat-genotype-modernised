@@ -29,7 +29,7 @@ from copy import deepcopy
 from argparse import ArgumentParser, FileType
 from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
 from hisatgenotype_modules import hisatgenotype_args as arguments
-from hisatgenotype_modules._command_runner import spawn_command
+from hisatgenotype_modules._command_runner import spawn_command, check_process_returncode
 
 
 _OPENPYXL_MODULE = None
@@ -230,6 +230,8 @@ def get_flanking_seqs(seq,
             assert cigar_str == ("%dM" % len(seq))
             right = left + len(seq)
             break
+        align_proc.wait()
+        check_process_returncode(align_proc)
         
         assert chr != "" and left >= 0 and right > left
         return chr, left, right, strand
@@ -253,6 +255,8 @@ def get_flanking_seqs(seq,
                 continue
             line = line.strip()
             left_flank_seq += line
+        extract_seq_proc.wait()
+        check_process_returncode(extract_seq_proc)
     extract_seq_cmd = ["samtools", 
                        "faidx", 
                        "genome.fa", 
@@ -266,6 +270,8 @@ def get_flanking_seqs(seq,
             continue
         line = line.strip()
         right_flank_seq += line
+    extract_seq_proc.wait()
+    check_process_returncode(extract_seq_proc)
 
     if strand == '-':
         left_flank_seq  = typing_common.reverse_complement(right_flank_seq)

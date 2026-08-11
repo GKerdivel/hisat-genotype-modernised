@@ -32,7 +32,7 @@ import json
 from ._settings import SANITY_CHECK
 from . import hisatgenotype_typing_common as typing_common
 from . import hisatgenotype_validation_check as validation_check
-from ._command_runner import spawn_command
+from ._command_runner import spawn_command, check_process_returncode
 
 """ Flag to turn on file debugging to run sanity checks """
 
@@ -415,6 +415,7 @@ def extract_vars(base_fname,
         right  = best_right
         strand = best_strand
         align_proc.communicate()
+        check_process_returncode(align_proc)
         if allele_id == "":
             remove_locus_list.append(gene)
             continue
@@ -461,6 +462,8 @@ def extract_vars(base_fname,
                         continue
                     line = line.strip()
                     left_ext_seq += line
+                extract_seq_proc.wait()
+                check_process_returncode(extract_seq_proc)
             extract_seq_cmd = ["samtools", 
                                "faidx", 
                                "%s/genome.fa" % ix_dir, 
@@ -474,6 +477,8 @@ def extract_vars(base_fname,
                     continue
                 line = line.strip()
                 right_ext_seq += line
+            extract_seq_proc.wait()
+            check_process_returncode(extract_seq_proc)
 
             if strand == '-':
                 left_ext_seq  = typing_common.reverse_complement(right_ext_seq)
@@ -987,6 +992,7 @@ def extract_vars(base_fname,
         left  = best_left
         right = best_right
         align_proc.communicate()
+        check_process_returncode(align_proc)
         if left == right:
             print("Warning: %s (%s) is not remapped: Removing" \
                     % (gene, ref_gene), 
@@ -1710,6 +1716,8 @@ def extract_reads(base_fname,    # Base file name of genome to use
                                  qual[::-1]]
                     else:
                         read2 = [read, qual]
+            align_proc.wait()
+            check_process_returncode(align_proc)
 
             for region in extract_read:
                 write_read(gzip_dic[region][0], 
@@ -1748,14 +1756,22 @@ def extract_reads(base_fname,    # Base file name of genome to use
 
             for gzip1_proc, gzip2_proc in gzip_dic.values():
                 gzip1_proc.stdin.close()
+                gzip1_proc.wait()
+                check_process_returncode(gzip1_proc)
                 if paired:
                     gzip2_proc.stdin.close()
+                    gzip2_proc.wait()
+                    check_process_returncode(gzip2_proc)
 
             for gzip_list in whole_gzip_dic.values():
                 for gzip1_proc, gzip2_proc in gzip_list:
                     gzip1_proc.stdin.close()
+                    gzip1_proc.wait()
+                    check_process_returncode(gzip1_proc)
                     if paired:
                         gzip2_proc.stdin.close()         
+                        gzip2_proc.wait()
+                        check_process_returncode(gzip2_proc)
 
         if threads <= 1:
             work(fq_fname_base, 

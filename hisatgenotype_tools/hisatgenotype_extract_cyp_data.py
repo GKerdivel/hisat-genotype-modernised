@@ -30,7 +30,7 @@ import operator
 import glob
 from argparse import ArgumentParser, FileType
 from pathlib import Path
-from hisatgenotype_modules._command_runner import spawn_command
+from hisatgenotype_modules._command_runner import spawn_command, check_process_returncode
 
 def _mkdir_compat(path):
     """Create a directory while preserving ignored mkdir failures."""
@@ -71,6 +71,8 @@ def get_html(url):
     output = ""
     for line in proc.stdout:
         output += line
+    proc.wait()
+    check_process_returncode(proc)
 
     return output
 

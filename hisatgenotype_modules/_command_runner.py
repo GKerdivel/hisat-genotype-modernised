@@ -94,6 +94,56 @@ def format_command(
     return shlex.join(normalize_argv(argv))
 
 
+def check_process_returncode(process) -> None:
+    """Raise if an already-completed child process failed."""
+
+    returncode = process.returncode
+
+    if returncode is None:
+        raise RuntimeError(
+            "Cannot inspect a child process "
+            "before it has completed."
+        )
+
+    if returncode != 0:
+        raise subprocess.CalledProcessError(
+            returncode,
+            process.args,
+        )
+
+
+def check_pipeline_returncodes(
+    producer,
+    consumer,
+) -> None:
+    """Raise after both pipeline processes have completed.
+
+    Consumer failure has precedence because a failing consumer
+    may legitimately cause the producer to terminate via SIGPIPE.
+    """
+
+    if (
+        producer.returncode is None
+        or consumer.returncode is None
+    ):
+        raise RuntimeError(
+            "Cannot inspect a pipeline before "
+            "both child processes have completed."
+        )
+
+    if consumer.returncode != 0:
+        raise subprocess.CalledProcessError(
+            consumer.returncode,
+            consumer.args,
+        )
+
+    if producer.returncode != 0:
+        raise subprocess.CalledProcessError(
+            producer.returncode,
+            producer.args,
+        )
+
+
 def spawn_command(
     argv: CommandArguments,
     *,

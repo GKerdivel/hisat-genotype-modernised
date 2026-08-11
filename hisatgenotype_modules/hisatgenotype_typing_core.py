@@ -39,7 +39,7 @@ from . import hisatgenotype_assembly_graph as assembly_graph
 from . import hisatgenotype_validation_check as validation_check
 
 """ Flag to turn on file debugging to run sanity checks """
-from hisatgenotype_modules._command_runner import run_command, spawn_command
+from hisatgenotype_modules._command_runner import run_command, spawn_command, check_process_returncode, check_pipeline_returncodes
 import glob
 
 # Needed to check for strings and as compatability with python2
@@ -466,6 +466,7 @@ def typing(simulation,
                                                   stdin  = bamview_proc.stdout,
                                                   stdout = subprocess.PIPE,
                                                   stderr = open("/dev/null", 'w'))
+                bamview_proc.stdout.close()
             else:
                 alignview_proc = spawn_command(alignview_cmd,
                                                   text=True,
@@ -1541,6 +1542,9 @@ def typing(simulation,
 
                     prev_read_id   = read_id
                     prev_right_pos = right_pos
+                alignview_proc.wait()
+                bamview_proc.wait()
+                check_pipeline_returncodes(bamview_proc, alignview_proc)
  
                 if prev_read_id != None:
                     num_pairs += 1
@@ -1643,6 +1647,8 @@ def typing(simulation,
                     prev_read_id = read_id
                     prev_AS = AS
                     alleles.add(allele)
+                alignview_proc.wait()
+                check_process_returncode(alignview_proc)
 
                 if alleles:
                     add_alleles(alleles)
@@ -2193,6 +2199,8 @@ def read_backbone_alleles(genotype_genome, refGene_loci, Genes):
             if line.startswith('>'):
                 continue
             seq += line
+        proc.wait()
+        check_process_returncode(proc)
         assert len(seq) == length
         assert gene_name not in Genes
         Genes[gene_name] = {}

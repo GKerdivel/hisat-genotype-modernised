@@ -25,7 +25,7 @@ import inspect
 import random
 from argparse import ArgumentParser, FileType
 import hisatgenotype_args as arguments
-from hisatgenotype_modules._command_runner import spawn_command
+from hisatgenotype_modules._command_runner import spawn_command, check_process_returncode
 
 # Gold Standard (experimentally verified, a lot of literature, ...)
 gold_allele_info = {
@@ -129,6 +129,7 @@ def test_HLA_genotyping(reference_type,
                 allele = ':'.join(allele.split(':')[:2])
                 test_alleles.add(allele)
             proc.communicate()
+            check_process_returncode(proc)
             for allele in alleles:
                 if allele in test_alleles:
                     num_success += 1

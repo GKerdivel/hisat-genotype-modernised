@@ -266,73 +266,114 @@ class CallVariantsRunnerContractTests(
             consumer.lineno,
         )
 
-    def test_pipeline_keeps_historical_lifecycle(
+    def test_pipeline_has_explicit_checked_lifecycle(
         self,
     ) -> None:
-        forbidden = set()
-
-        for process in (
-            "bcf_in",
-            "bcf_out",
-        ):
-            forbidden.update(
-                {
-                    f"{process}.wait",
-                    f"{process}.communicate",
-                    f"{process}.poll",
-                    f"{process}.terminate",
-                    f"{process}.kill",
-                    f"{process}.stdin.close",
-                    f"{process}.stdout.close",
-                    f"{process}.stderr.close",
-                }
-            )
-
-        observed = []
+        observed = {}
 
         for node in ast.walk(
             self.function
         ):
-            if isinstance(
+            if not isinstance(
                 node,
                 ast.Call,
             ):
-                name = dotted_name(
+                continue
+
+            name = dotted_name(
+                node.func
+            )
+
+            if name in {
+                "bcf_in.stdout.close",
+                "bcf_out.wait",
+                "bcf_in.wait",
+            }:
+                observed.setdefault(
+                    name,
+                    [],
+                ).append(node)
+
+        for name in (
+            "bcf_in.stdout.close",
+            "bcf_out.wait",
+            "bcf_in.wait",
+        ):
+            self.assertEqual(
+                len(
+                    observed.get(
+                        name,
+                        [],
+                    )
+                ),
+                1,
+                name,
+            )
+
+        checks = []
+
+        for node in ast.walk(
+            self.function
+        ):
+            if not (
+                isinstance(
+                    node,
+                    ast.Call,
+                )
+                and dotted_name(
                     node.func
                 )
+                == "check_pipeline_returncodes"
+                and len(node.args) == 2
+                and isinstance(
+                    node.args[0],
+                    ast.Name,
+                )
+                and isinstance(
+                    node.args[1],
+                    ast.Name,
+                )
+                and node.args[0].id
+                == "bcf_in"
+                and node.args[1].id
+                == "bcf_out"
+            ):
+                continue
 
-                if name in forbidden:
-                    observed.append(
-                        name
-                    )
+            checks.append(node)
 
         self.assertEqual(
-            observed,
-            [],
+            len(checks),
+            1,
         )
 
-        returncodes = [
-            node
-            for node in ast.walk(
-                self.function
-            )
-            if isinstance(
-                node,
-                ast.Attribute,
-            )
-            and node.attr
-            == "returncode"
-            and dotted_name(
-                node.value
-            ) in {
-                "bcf_in",
-                "bcf_out",
-            }
-        ]
+        close_line = observed[
+            "bcf_in.stdout.close"
+        ][0].lineno
 
-        self.assertEqual(
-            returncodes,
-            [],
+        consumer_wait_line = observed[
+            "bcf_out.wait"
+        ][0].lineno
+
+        producer_wait_line = observed[
+            "bcf_in.wait"
+        ][0].lineno
+
+        check_line = checks[0].lineno
+
+        self.assertLess(
+            close_line,
+            consumer_wait_line,
+        )
+
+        self.assertLess(
+            consumer_wait_line,
+            producer_wait_line,
+        )
+
+        self.assertLess(
+            producer_wait_line,
+            check_line,
         )
 
 

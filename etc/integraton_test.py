@@ -22,7 +22,7 @@
 import sys
 import os
 import subprocess
-from hisatgenotype_modules._command_runner import spawn_command
+from hisatgenotype_modules._command_runner import spawn_command, check_process_returncode
 
 # --------------------------------------------------------------------------- #
 # Basic internal tests for HISATgenotypte proper function and data            #
@@ -64,6 +64,8 @@ def test_basic():
                 tests["Test number"] = True
             else:
                 continue
+        proc.wait()
+        check_process_returncode(proc)
 
     except Exception as err:
         print(err, file = sys.stderr)
@@ -99,6 +101,8 @@ def test_assembly():
                 tests["Viturbi"] = True
             else:
                 continue
+        proc.wait()
+        check_process_returncode(proc)
 
         with open("hisatgenotype_out/assembly_graph-1.hla.A.pdf", "r") as ifi:
             for line in ifi:

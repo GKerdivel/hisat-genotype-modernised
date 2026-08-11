@@ -34,7 +34,7 @@ from hisatgenotype_modules import hisatgenotype_args as arguments
 # Download RBC data from website                                              #
 # --------------------------------------------------------------------------- #
 """ Symbol for empty nucleotide/sequence """
-from hisatgenotype_modules._command_runner import run_command, spawn_command
+from hisatgenotype_modules._command_runner import run_command, spawn_command, check_process_returncode
 emptySeq = '*'
 skip_seqs = ['AQP3', 'XG', 'KEL'] # In here due to error with only one 
                                   # sequence in tmp fasta file during msf building
@@ -843,6 +843,7 @@ def extract_RBC(out_dir,
             exons.append([left, right])
 
         align_proc.communicate()
+        check_process_returncode(align_proc)
 
         if skip:
             continue
@@ -874,6 +875,7 @@ def extract_RBC(out_dir,
                 continue
             genSeq[hg_allele] += line
         extract_proc.communicate()
+        check_process_returncode(extract_proc)
 
         exon_pos = range(len(genSeq[hg_allele]))[::-1]
         hgexons  = []

@@ -27,7 +27,7 @@ from argparse import ArgumentParser, FileType
 import hisatgenotype_args as arguments
 import shutil
 from pathlib import Path
-from hisatgenotype_modules._command_runner import spawn_command, run_command
+from hisatgenotype_modules._command_runner import spawn_command, run_command, check_process_returncode, check_pipeline_returncodes
 
 """
 """
@@ -147,7 +147,10 @@ def align_reads(ex_path,
                                    stdin=align_proc.stdout,
                                    stdout=open("hla_input_unsorted.bam", 'w'),
                                    stderr=open("/dev/null", 'w'))
+    align_proc.stdout.close()
     sambam_proc.communicate()
+    align_proc.wait()
+    check_pipeline_returncodes(align_proc, sambam_proc)
     if index_type == "graph":
         bamsort_cmd = ["samtools",
                        "sort",
@@ -156,6 +159,7 @@ def align_reads(ex_path,
         bamsort_proc = spawn_command(bamsort_cmd,
                                         stderr=open("/dev/null", 'w'))
         bamsort_proc.communicate()
+        check_process_returncode(bamsort_proc)
 
         bamindex_cmd = ["samtools",
                         "index",
@@ -163,6 +167,7 @@ def align_reads(ex_path,
         bamindex_proc = spawn_command(bamindex_cmd,
                                          stderr=open("/dev/null", 'w'))
         bamindex_proc.communicate()
+        check_process_returncode(bamindex_proc)
 
         _remove_file_compat("hla_input_unsorted.bam")
     else:
@@ -431,6 +436,7 @@ def HLA_typing(ex_path,
                                                   stdin=bamview_proc.stdout,
                                                   stdout=subprocess.PIPE,
                                                   stderr=open("/dev/null", 'w'))
+                bamview_proc.stdout.close()
             else:
                 alignview_proc = spawn_command(alignview_cmd,
                                              stdout=subprocess.PIPE,
@@ -817,6 +823,9 @@ def HLA_typing(ex_path,
 
                     prev_read_id = read_id
                     prev_exon = exon
+                alignview_proc.wait()
+                bamview_proc.wait()
+                check_pipeline_returncodes(bamview_proc, alignview_proc)
 
                 if num_reads <= 0:
                     continue
@@ -911,6 +920,8 @@ def HLA_typing(ex_path,
                     prev_read_id = read_id
                     prev_AS = AS
                     alleles.add(allele)
+                alignview_proc.wait()
+                check_process_returncode(alignview_proc)
 
                 if alleles:
                     add_alleles(alleles)
@@ -1220,6 +1231,7 @@ def genotyping(base_fname,
             print("\tRunning:", ' '.join(extract_cmd), file=sys.stderr)
         proc = spawn_command(extract_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
         proc.communicate()
+        check_process_returncode(proc)
 
         if not check_files(HLA_fnames):
             print("Error: extract_HLA_vars failed!", file=sys.stderr)
@@ -1241,6 +1253,7 @@ def genotyping(base_fname,
                     print("\tRunning:", ' '.join(build_cmd), file=sys.stderr)
                 proc = spawn_command(build_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
                 proc.communicate()
+                check_process_returncode(proc)
                 if not check_files(HLA_hisat2_graph_index_fnames):
                     print("Error: indexing HLA failed!  Perhaps, you may have forgotten to build hisat2 executables?", file=sys.stderr)
                     sys.exit(1)
@@ -1255,6 +1268,7 @@ def genotyping(base_fname,
                              "%s.linear" % base_fname]
                 proc = spawn_command(build_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
                 proc.communicate()
+                check_process_returncode(proc)
                 if not check_files(HLA_hisat2_linear_index_fnames):
                     print("Error: indexing HLA failed!", file=sys.stderr)
                     sys.exit(1)
@@ -1270,6 +1284,7 @@ def genotyping(base_fname,
                              base_fname]
                 proc = spawn_command(build_cmd, stdout=open("/dev/null", 'w'))
                 proc.communicate()
+                check_process_returncode(proc)
                 if not check_files(HLA_bowtie2_index_fnames):
                     print("Error: indexing HLA failed!", file=sys.stderr)
                     sys.exit(1)
@@ -1309,6 +1324,7 @@ def genotyping(base_fname,
                 print("\tRunning:", ' '.join(extract_cmd), file=sys.stderr)
             proc = spawn_command(extract_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
             proc.communicate()
+            check_process_returncode(proc)
 
             if not os.path.exists("./Default-HLA/hla_backbone.fa"):
                 print("Error: extract_HLA_vars (Default) failed!", file=sys.stderr)
@@ -1620,6 +1636,7 @@ if __name__ == '__main__':
                     print("\tRunning:", ' '.join(extract_cmd), file=sys.stderr)
                 proc = spawn_command(extract_cmd, stdout=open("/dev/null", 'w'), stderr=open("/dev/null", 'w'))
                 proc.communicate()
+                check_process_returncode(proc)
                 if not os.path.exists("./Default-HLA/hla_backbone.fa"):
                     print("Error: extract_HLA_vars (Default) failed!", file=sys.stderr)
                     sys.exit(1)

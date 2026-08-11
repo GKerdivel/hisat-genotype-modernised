@@ -28,7 +28,7 @@ import math
 import random
 import errno
 import json
-from ._command_runner import spawn_command
+from ._command_runner import spawn_command, check_process_returncode, check_pipeline_returncodes
 from ._settings import SANITY_CHECK
 from copy import deepcopy
 from datetime import datetime
@@ -686,6 +686,7 @@ def build_index_if_not_exists(base,
                                         stdout = open("/dev/null", 'w'), 
                                         stderr = open("/dev/null", 'w'))
                 proc.communicate()        
+                check_process_returncode(proc)
                 if not check_files(hisat2_graph_index_fnames):
                     print("Error: indexing HLA failed! Perhaps, you "\
                                 "forgot to build hisat2 executables?", 
@@ -704,6 +705,7 @@ def build_index_if_not_exists(base,
                                         stdout = open("/dev/null", 'w'), 
                                         stderr = open("/dev/null", 'w'))
                 proc.communicate()        
+                check_process_returncode(proc)
                 if not check_files(hisat2_linear_index_fnames):
                     print("Error: indexing HLA failed!", 
                           file=sys.stderr)
@@ -719,6 +721,7 @@ def build_index_if_not_exists(base,
                          base]
             proc = spawn_command(build_cmd, stdout = open("/dev/null", 'w'))
             proc.communicate()        
+            check_process_returncode(proc)
             if not check_files(bowtie2_index_fnames):
                 print("Error: indexing HLA failed!", 
                       file=sys.stderr)
@@ -1125,17 +1128,22 @@ def align_reads(aligner,
                                    stdin  = align_proc.stdout,
                                    stdout = open(out_fname + ".unsorted", 'w'),
                                    stderr = open("/dev/null", 'w'))
+    align_proc.stdout.close()
     sambam_proc.communicate()
+    align_proc.wait()
+    check_pipeline_returncodes(align_proc, sambam_proc)
     
     bamsort_cmd = ["samtools", "sort", out_fname + ".unsorted", "-o", out_fname]
     bamsort_proc = spawn_command(bamsort_cmd,
                                     stderr=open("/dev/null", 'w'))
     bamsort_proc.communicate()
+    check_process_returncode(bamsort_proc)
 
     bamindex_cmd = ["samtools", "index", out_fname]
     bamindex_proc = spawn_command(bamindex_cmd,
                                      stderr=open("/dev/null", 'w'))
     bamindex_proc.communicate()
+    check_process_returncode(bamindex_proc)
 
     _remove_file_compat(out_fname + ".unsorted")
 
@@ -1203,6 +1211,8 @@ def get_mpileup(alignview_cmd,
                 right_pos += length
             if cigar_op in "MIS":
                 read_pos += length
+    proc.wait()
+    check_process_returncode(proc)
 
     # Choose representative bases or 'D'
     for i in range(len(mpileup)):
@@ -1281,6 +1291,7 @@ def get_pair_interdist(alignview_cmd,
                                       stdin  = bamview_proc.stdout,
                                       stdout = subprocess.PIPE,
                                       stderr = open("/dev/null", 'w'))
+    bamview_proc.stdout.close()
 
     dist_list    = []
     prev_read_id = None
@@ -1338,6 +1349,9 @@ def get_pair_interdist(alignview_cmd,
 
         reads.append([left_pos, right_pos - 1])
         prev_read_id = read_id
+    alignview_proc.wait()
+    bamview_proc.wait()
+    check_pipeline_returncodes(bamview_proc, alignview_proc)
 
     dist_list = sorted(dist_list)
     dist_avg  = sum(dist_list) / max(1, len(dist_list))

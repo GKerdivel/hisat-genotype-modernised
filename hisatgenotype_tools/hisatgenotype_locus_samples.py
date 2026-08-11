@@ -30,7 +30,7 @@ import glob
 from argparse import ArgumentParser, FileType
 from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
 from hisatgenotype_modules import hisatgenotype_args as arguments
-from hisatgenotype_modules._command_runner import spawn_command
+from hisatgenotype_modules._command_runner import spawn_command, check_process_returncode
 
 
 # Platinum genomes - CEPH pedigree (17 family members)
@@ -221,6 +221,8 @@ def worker(lock,
 
             rank, _, allele, _, abundance = line.split()        
             output_list.append([allele, float(abundance[:-2])])
+        proc.wait()
+        check_process_returncode(proc)
 
     lock.acquire()
     for allele, abundance in output_list:

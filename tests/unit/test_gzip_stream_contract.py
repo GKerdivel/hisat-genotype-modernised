@@ -678,23 +678,107 @@ class GzipStreamContractTests(unittest.TestCase):
                 ),
             )
 
-    def test_return_codes_are_historically_unchecked(
+    def test_gzip_return_codes_are_checked_after_eof(
         self,
     ) -> None:
+        observed_counts = []
+
         for target in TARGETS:
-            _, function = find_target_function(
+            _source, function = find_target_function(
                 target
             )
 
+            checks = [
+                node
+                for node in ast.walk(
+                    function
+                )
+                if (
+                    isinstance(
+                        node,
+                        ast.Call,
+                    )
+                    and isinstance(
+                        node.func,
+                        ast.Name,
+                    )
+                    and node.func.id
+                    == "check_process_returncode"
+                    and len(
+                        node.args
+                    ) == 1
+                    and isinstance(
+                        node.args[0],
+                        ast.Name,
+                    )
+                    and node.args[0].id
+                    in {
+                        "gzip1_proc",
+                        "gzip2_proc",
+                    }
+                )
+            ]
+
+            # Return-code inspection must stay
+            # centralized in the shared runner.
+            direct_reads = [
+                node
+                for node in ast.walk(
+                    function
+                )
+                if (
+                    isinstance(
+                        node,
+                        ast.Attribute,
+                    )
+                    and node.attr
+                    == "returncode"
+                    and isinstance(
+                        node.value,
+                        ast.Name,
+                    )
+                    and node.value.id
+                    in {
+                        "gzip1_proc",
+                        "gzip2_proc",
+                    }
+                )
+            ]
+
             self.assertEqual(
-                lifecycle_methods(function),
+                direct_reads,
                 [],
             )
 
-            self.assertEqual(
-                returncode_count(function),
-                0,
+            observed_counts.append(
+                len(checks)
             )
+
+        # Dynamic finalization topology:
+        #
+        # _legacy_cli.reads_from_bam       -> 2
+        # typing_process.extract_reads.work -> 4
+        # legacy.extract_reads             -> 2
+        #
+        # Exact file/function mapping is tested by
+        # test_gzip_return_code_hardening_contract.
+        self.assertEqual(
+            sorted(
+                observed_counts
+            ),
+            [
+                2,
+                2,
+                4,
+            ],
+        )
+
+        self.assertEqual(
+            sum(
+                observed_counts
+            ),
+            8,
+        )
 
 
 if __name__ == "__main__":

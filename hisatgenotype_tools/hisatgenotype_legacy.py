@@ -29,7 +29,7 @@ import math
 from datetime import datetime, date, time
 from argparse import ArgumentParser, FileType
 from hisatgenotype_modules import hisatgenotype_typing_common as typing_common
-from hisatgenotype_modules._command_runner import run_command, spawn_command
+from hisatgenotype_modules._command_runner import run_command, spawn_command, check_process_returncode, check_pipeline_returncodes
 
 
 # --------------------------------------------------------------------------- #
@@ -81,7 +81,10 @@ def align_reads(base_fname,
     sambam_proc = spawn_command(sambam_cmd,
                                    stdin=align_proc.stdout,
                                    stdout=open(unsorted_bam_fname, 'w'))
+    align_proc.stdout.close()
     sambam_proc.communicate()
+    align_proc.wait()
+    check_pipeline_returncodes(align_proc, sambam_proc)
 
     # Increase the maximum number of files that can be opened
     resource.setrlimit(resource.RLIMIT_NOFILE, (10000, 10240))
@@ -188,6 +191,7 @@ def extract_reads(bam_fname,
                                       stdin  = bamview_proc.stdout,
                                       stdout = subprocess.PIPE,
                                       stderr = open("/dev/null", 'w'))
+    bamview_proc.stdout.close()
 
     prev_read_name = ""
     extract_read   = False
@@ -241,6 +245,9 @@ def extract_reads(bam_fname,
                 read2 = [typing_common.reverse_complement(read), qual[::-1]]
             else:
                 read2 = [read, qual]
+    alignview_proc.wait()
+    bamview_proc.wait()
+    check_pipeline_returncodes(bamview_proc, alignview_proc)
 
     if extract_read:
         if paired:
@@ -251,8 +258,12 @@ def extract_reads(bam_fname,
             write_read(gzip1_proc, prev_read_name, read1[0], read1[1])
 
     gzip1_proc.stdin.close()
+    gzip1_proc.wait()
+    check_process_returncode(gzip1_proc)
     if paired:
         gzip2_proc.stdin.close()
+        gzip2_proc.wait()
+        check_process_returncode(gzip2_proc)
 
     return read_fnames
 
@@ -299,6 +310,7 @@ def perform_genotyping(base_fname,
         print("\t%s" % ' '.join(genotype_cmd), file=sys.stderr)
     genotype_proc = spawn_command(genotype_cmd)
     genotype_proc.communicate()
+    check_process_returncode(genotype_proc)
         
 
 def genotype(base_fname,

@@ -27,7 +27,7 @@ import inspect
 import operator
 from argparse import ArgumentParser, FileType
 from hisatgenotype_modules import hisatgenotype_args as arguments
-from hisatgenotype_modules._command_runner import spawn_command
+from hisatgenotype_modules._command_runner import spawn_command, check_process_returncode
 
 # sequences for DNA fingerprinting loci are available at 
 # http://www.cstl.nist.gov/biotech/strbase/seq_ref.htm
@@ -52,6 +52,8 @@ def get_html(url):
     output = ""
     for line in proc.stdout:
         output += line
+    proc.wait()
+    check_process_returncode(proc)
 
     return output
 
