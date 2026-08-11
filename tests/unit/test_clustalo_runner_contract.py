@@ -136,7 +136,7 @@ class ClustaloRunnerContractTests(
                 "cmd",
             )
 
-    def test_check_false_is_preserved(
+    def test_check_true_is_required(
         self,
     ):
         for name, function in (
@@ -173,7 +173,7 @@ class ClustaloRunnerContractTests(
 
             self.assertIs(
                 checks[0].value,
-                False,
+                True,
             )
 
     def test_no_stream_or_shell_options_added(

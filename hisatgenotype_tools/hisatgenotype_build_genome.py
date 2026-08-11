@@ -77,7 +77,7 @@ def build_genotype_genome(base_fname,
                         "wget",
                         'ftp://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/archive/2017/clinvar_20170404.vcf.gz',
                     ],
-                    check=False,
+                    check=True,
                 )
             assert os.path.exists("clinvar.vcf.gz")
 
@@ -122,7 +122,7 @@ def build_genotype_genome(base_fname,
                         'http://hgdownload.cse.ucsc.edu/goldenPath/hg38/database/%s.txt.gz'
                         % commonvar_fbase,
                     ],
-                    check=False,
+                    check=True,
                 )
             assert os.path.exists("%s.txt.gz" % commonvar_fbase)
             commonvar_txt = "%s.txt" % commonvar_fbase
@@ -519,7 +519,7 @@ def build_genotype_genome(base_fname,
     index_cmd = ["samtools", "faidx", "%s.fa" % base_fname]
     run_command(
         index_cmd,
-        check=False,
+        check=True,
     )
 
     # Build indexes based on the above information
@@ -543,7 +543,7 @@ def build_genotype_genome(base_fname,
         
     run_command(
         build_cmd,
-        check=False,
+        check=True,
         stdout=open("/dev/null", 'w'),
         stderr=open("/dev/null", 'w'),
     )

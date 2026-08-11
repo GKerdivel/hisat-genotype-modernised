@@ -127,7 +127,7 @@ class BuildGenomeCommandRunnerContractTests(
                     "run_command",
                 )
 
-    def test_target_commands_are_unchecked(
+    def test_target_commands_fail_fast(
         self,
     ) -> None:
         for command in (
@@ -150,7 +150,7 @@ class BuildGenomeCommandRunnerContractTests(
 
             self.assertIs(
                 check.value,
-                False,
+                True,
             )
 
     def test_faidx_keeps_default_streams(

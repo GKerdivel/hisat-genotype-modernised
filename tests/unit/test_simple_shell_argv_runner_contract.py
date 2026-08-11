@@ -253,7 +253,7 @@ class SimpleShellArgvRunnerContractTests(
                     "clone",
                     "https://github.com/jrob119/IMGTHLA.git",
                 ),
-            ): False,
+            ): True,
             (
                 "etc/hisatgenotype_hla_cyp.py",
                 (
@@ -261,7 +261,7 @@ class SimpleShellArgvRunnerContractTests(
                     "faidx",
                     "genome.fa",
                 ),
-            ): False,
+            ): True,
             (
                 "hisatgenotype_modules/"
                 "hisatgenotype_typing_common.py",

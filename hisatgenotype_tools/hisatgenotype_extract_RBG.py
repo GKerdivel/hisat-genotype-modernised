@@ -261,7 +261,7 @@ def run_clustalo(in_file):
         "--threads=1",
         "--force",
     ]
-    run_command(cmd, check=False)
+    run_command(cmd, check=True)
 
 def run_clustalo_pile(in_file):
     out_file = in_file.replace('.fasta', '.msf')
@@ -275,7 +275,7 @@ def run_clustalo_pile(in_file):
         "--force",
     ]
     # Historical clustalw2 alternative intentionally left disabled.
-    run_command(cmd, check=False)
+    run_command(cmd, check=True)
 
 def write_msf(threads, 
               out_dir, 

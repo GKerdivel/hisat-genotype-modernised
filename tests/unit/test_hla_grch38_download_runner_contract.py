@@ -157,9 +157,11 @@ class HlaGrch38DownloadRunnerTests(
             calls[2][0],
         )
 
-    def test_check_false_is_explicit(
+    def test_required_commands_fail_fast_and_cleanup_is_best_effort(
         self,
     ):
+        observed = {}
+
         for _, _, call in (
             self.target_calls()
         ):
@@ -179,10 +181,36 @@ class HlaGrch38DownloadRunnerTests(
                 ast.Constant,
             )
 
+            command = ast.unparse(
+                call.args[0]
+            )
+
+            expected = (
+                command
+                != "['rm', 'grch38.tar.gz']"
+            )
+
             self.assertIs(
                 keywords["check"].value,
-                False,
+                expected,
+                command,
             )
+
+            observed[command] = (
+                keywords["check"].value
+            )
+
+        self.assertEqual(
+            len(observed),
+            3,
+        )
+
+        self.assertIs(
+            observed[
+                "['rm', 'grch38.tar.gz']"
+            ],
+            False,
+        )
 
     def test_streams_remain_inherited(
         self,

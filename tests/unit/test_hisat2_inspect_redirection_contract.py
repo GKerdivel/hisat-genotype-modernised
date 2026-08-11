@@ -122,7 +122,7 @@ class Hisat2InspectRedirectionTests(
             "genome_out",
         )
 
-    def test_check_false_is_preserved(
+    def test_check_true_is_required(
         self,
     ):
         call = (
@@ -143,7 +143,7 @@ class Hisat2InspectRedirectionTests(
 
         self.assertIs(
             check.value,
-            False,
+            True,
         )
 
     def test_no_unwanted_runner_options(

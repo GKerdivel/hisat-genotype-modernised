@@ -167,7 +167,7 @@ class BuildGenomeWgetRunnerTests(
             },
         )
 
-    def test_check_false_is_preserved(
+    def test_check_true_is_required(
         self,
     ):
         for name, call in (
@@ -193,7 +193,7 @@ class BuildGenomeWgetRunnerTests(
 
             self.assertIs(
                 checks[0].value,
-                False,
+                True,
                 name,
             )
 

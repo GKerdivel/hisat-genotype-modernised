@@ -1082,7 +1082,7 @@ def genotyping(base_fname,
 
     # Clone a git repository, IMGTHLA
     if not os.path.exists("IMGTHLA"):
-        run_command(["git", "clone", "https://github.com/jrob119/IMGTHLA.git"], check=False)
+        run_command(["git", "clone", "https://github.com/jrob119/IMGTHLA.git"], check=True)
 
     # Clone hisat2 genotype database, hisat_genotype_db
     """
@@ -1111,11 +1111,11 @@ def genotyping(base_fname,
                     "hisat2/data/grch38.tar.gz"
                 ),
             ],
-            check=False,
+            check=True,
         )
         run_command(
             ["tar", "xvzf", "grch38.tar.gz"],
-            check=False,
+            check=True,
         )
         run_command(
             ["rm", "grch38.tar.gz"],
@@ -1129,9 +1129,9 @@ def genotyping(base_fname,
                     "grch38/genome",
                 ],
                 stdout=genome_out,
-                check=False,
+                check=True,
             )
-        run_command(["samtools", "faidx", "genome.fa"], check=False)
+        run_command(["samtools", "faidx", "genome.fa"], check=True)
 
     # Check if the pre-existing files (hla*) are compatible with the current parameter setting
     if os.path.exists("%s.ref" % base_fname):
