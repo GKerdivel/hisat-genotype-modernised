@@ -99,27 +99,21 @@ if __name__ == '__main__':
         base_fname = args.base_fname.lower().split(',')
 
     pool = _create_process_pool(args.threads)
-    for base in base_fname:
-        if base.find('/') != -1:
-            elems = base.split('/')
-            base = elems[-1]
-            base_dname = '/'.join(elems[:-1])
-        else:
-            base_dname = ""        
+    async_results = []
 
-        pool.apply_async(extract_vars, 
-                         args=(base,
-                               base_dname,
-                               locus_list,
-                               args.inter_gap,
-                               args.intra_gap,
-                               args.whole_haplotype,
-                               args.min_var_freq,
-                               args.ext_seq_len,
-                               args.leftshift,
-                               args.partial,
-                               args.verbose))
+    try:
+        for base in base_fname:
+            if base.find('/') != -1:
+                elems = base.split('/')
+                base = elems[-1]
+                base_dname = '/'.join(elems[:-1])
+            else:
+                base_dname = ''
+            async_results.append(pool.apply_async(extract_vars, args=(base, base_dname, locus_list, args.inter_gap, args.intra_gap, args.whole_haplotype, args.min_var_freq, args.ext_seq_len, args.leftshift, args.partial, args.verbose)))
 
-    pool.close()
-    pool.join()
+        for result in async_results:
+            result.get()
+    finally:
+        pool.close()
+        pool.join()
 

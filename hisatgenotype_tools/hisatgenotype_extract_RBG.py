@@ -340,14 +340,21 @@ def write_msf(threads,
             f.close()
 
     pool = Pool(int(threads))
-    for itr in range(len(files)):
-        in_file = files[itr]
-        if itr in exon_seg:
-            pool.apply_async(run_clustalo_pile, args=(in_file,))
-        else:
-            pool.apply_async(run_clustalo, args=(in_file,))
-    pool.close()
-    pool.join()
+    async_results = []
+
+    try:
+        for itr in range(len(files)):
+            in_file = files[itr]
+            if itr in exon_seg:
+                async_results.append(pool.apply_async(run_clustalo_pile, args=(in_file,)))
+            else:
+                async_results.append(pool.apply_async(run_clustalo, args=(in_file,)))
+
+        for result in async_results:
+            result.get()
+    finally:
+        pool.close()
+        pool.join()
     
     for itr in range(len(files)):
         file_       = files[itr]

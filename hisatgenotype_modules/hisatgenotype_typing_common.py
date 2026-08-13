@@ -69,13 +69,21 @@ def _remove_file_compat(path):
 """ Wrapper for attempting to lock a function during multiprocessing """
 def locking(func):
     def wrapper(*args, **kwargs):
-        try: lock.acquire()
-        except: pass
+        acquired = False
+        try:
+            lock.acquire()
+            acquired = True
+        except Exception:
+            pass
 
-        func(*args, **kwargs)
-
-        try: lock.release()
-        except: pass
+        try:
+            func(*args, **kwargs)
+        finally:
+            if acquired:
+                try:
+                    lock.release()
+                except Exception:
+                    pass
 
     return wrapper
 

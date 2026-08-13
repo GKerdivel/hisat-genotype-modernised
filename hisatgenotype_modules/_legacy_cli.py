@@ -114,22 +114,19 @@ def run_vars(base_fname,
             base_fname.append(database.lower())
 
     pool = _create_process_pool(threads)
-    for base in base_fname:
-        err = pool.apply_async(extract_vars, 
-                               args=(base,
-                                     ix_dir,
-                                     locus_list,
-                                     inter_gap,
-                                     intra_gap,
-                                     whole_haplotype,
-                                     min_var_freq,
-                                     ext_seq_len,
-                                     leftshift,
-                                     partial,
-                                     verbose))
-    err.get()
-    pool.close()
-    pool.join()
+    async_results = []
+
+    try:
+        for base in base_fname:
+            async_results.append(
+                pool.apply_async(extract_vars, args=(base, ix_dir, locus_list, inter_gap, intra_gap, whole_haplotype, min_var_freq, ext_seq_len, leftshift, partial, verbose))
+            )
+
+        for result in async_results:
+            result.get()
+    finally:
+        pool.close()
+        pool.join()
 
 
 # --------------------------------------------------------------------------- #
@@ -163,9 +160,11 @@ def reads_from_bam(bam_fname,
                    verbose):
 
     lock.acquire()
-    if not os.path.exists(out_read_dname):
-        os.mkdir(out_read_dname)
-    lock.release()
+    try:
+        if not os.path.exists(out_read_dname):
+            os.mkdir(out_read_dname)
+    finally:
+        lock.release()
 
     read_fnames = []
     if paired:
@@ -346,10 +345,12 @@ def extract_bam(file_lists,
                                                    verbose)
 
         lock.acquire()
-        if family not in file_lists:
-            file_lists.update({ family : [] })
-        file_lists[family].append(out_read_fname)
-        lock.release() 
+        try:
+            if family not in file_lists:
+                file_lists.update({ family : [] })
+            file_lists[family].append(out_read_fname)
+        finally:
+            lock.release()
 
         print("\n", file=sys.stderr)
 
@@ -553,21 +554,17 @@ def typing_process(args):
                                               args.verbose)
             else:
                 pool = _create_process_pool(args.threads)
-                for bam_file in alignment_fnames:
-                    err = pool.apply_async(extract_bam,
-                                           args = (fq_fname_base,
-                                                   geno_genome,
-                                                   args.ix_dir,
-                                                   args.out_dir,
-                                                   region_list,
-                                                   args.fastq,
-                                                   args.paired,
-                                                   args.alignment_fname,
-                                                   args.aligner,
-                                                   args.verbose))
-                err.get()
-                pool.close()
-                pool.join()
+                async_results = []
+
+                try:
+                    for bam_file in alignment_fnames:
+                        async_results.append(pool.apply_async(extract_bam, args=(fq_fname_base, geno_genome, args.ix_dir, args.out_dir, region_list, args.fastq, args.paired, args.alignment_fname, args.aligner, args.verbose)))
+
+                    for result in async_results:
+                        result.get()
+                finally:
+                    pool.close()
+                    pool.join()
         else:
             _, _, filename_base = typing_common.get_filename_match(read_fnames)
             for base in args.base_fname:
@@ -701,20 +698,22 @@ def typing_process(args):
 
         # Generate Log files for errors
         pool.close()
+        try:
 
-        runtime = str(date.today())
-        ofnlog = open("%s_hisat-genotype.log" % (runtime), 'w')        
-        for entry, x in log.items():
-            ofnlog.write('> Base and Files:' + entry + '\n')
-            try:
-                ofnlog.write(str(x.get()))
-            except Exception:
-                err_msg = traceback.format_exc()
-                ofnlog.write(err_msg)
-            ofnlog.write('\n')
-        ofnlog.close()
+            runtime = str(date.today())
+            ofnlog = open("%s_hisat-genotype.log" % (runtime), 'w')
+            for entry, x in log.items():
+                ofnlog.write('> Base and Files:' + entry + '\n')
+                try:
+                    ofnlog.write(str(x.get()))
+                except Exception:
+                    err_msg = traceback.format_exc()
+                    ofnlog.write(err_msg)
+                ofnlog.write('\n')
+            ofnlog.close()
         
-        pool.join()
+        finally:
+            pool.join()
       
     if not args.keep_extract:
         for fname in discard_list:

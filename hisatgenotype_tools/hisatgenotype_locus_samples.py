@@ -143,9 +143,11 @@ class myThread(threading.Thread):
         global work_idx
         while True:
             self.lock.acquire()
-            my_work_idx = work_idx
-            work_idx   += 1
-            self.lock.release()
+            try:
+                my_work_idx = work_idx
+                work_idx   += 1
+            finally:
+                self.lock.release()
             if my_work_idx >= len(self.paths) \
                     or my_work_idx >= self.max_sample:
                 return
@@ -185,8 +187,10 @@ def worker(lock,
     if not os.path.exists(read_fname_1) or not os.path.exists(read_fname_2):
         return
     lock.acquire()
-    print(genome, file=sys.stderr)
-    lock.release()
+    try:
+        print(genome, file=sys.stderr)
+    finally:
+        lock.release()
 
     for family, loci in region_list.items():
         test_hla_cmd = ["hisatgenotype_toolkit locus",
@@ -205,8 +209,10 @@ def worker(lock,
 
         if verbose:
             lock.acquire()
-            print(' '.join(test_hla_cmd), file=sys.stderr)
-            lock.release()
+            try:
+                print(' '.join(test_hla_cmd), file=sys.stderr)
+            finally:
+                lock.release()
 
         proc = spawn_command(test_hla_cmd,
                                 text=True,
@@ -225,11 +231,13 @@ def worker(lock,
         check_process_returncode(proc)
 
     lock.acquire()
-    for allele, abundance in output_list:
-        print("%s\t%s\t%.2f" % (genome, allele, abundance))
-        genotype_results.append([genome, allele, abundance])
-    sys.stdout.flush()
-    lock.release()
+    try:
+        for allele, abundance in output_list:
+            print("%s\t%s\t%.2f" % (genome, allele, abundance))
+            genotype_results.append([genome, allele, abundance])
+        sys.stdout.flush()
+    finally:
+        lock.release()
 
 
 # --------------------------------------------------------------------------- #
