@@ -246,6 +246,17 @@ def error_correct(ref_seq,
 # Main function for typing used by genotype function                          #
 # --------------------------------------------------------------------------- #
 """ This script has many argument. Consider making a class or namespace """
+def haplotype_alts_list(haplotype_alts, left = True):
+    haplotype_list = []
+    for haplotype in haplotype_alts.keys():
+        if left:
+            pos = int(haplotype.split('-')[-1])
+        else:
+            pos = int(haplotype.split('-')[0])
+        haplotype_list.append([pos, haplotype])
+    return sorted(haplotype_list, key = lambda x: x[0])
+
+
 def typing(simulation,
            full_path_base_fname,
            locus_list,
@@ -583,15 +594,6 @@ def typing(simulation,
                                                                    verbose >= 2)
 
             # Separates and sorts alternative haplotype list
-            def haplotype_alts_list(haplotype_alts, left = True):
-                haplotype_list = []
-                for haplotype in haplotype_alts.keys():
-                    if left:
-                        pos = int(haplotype.split('-')[-1])
-                    else:
-                        pos = int(haplotype.split('-')[0])
-                    haplotype_list.append([pos, haplotype])
-                return sorted(haplotype_list, key = lambda x: x[0])
 
             Alts_left_list  = haplotype_alts_list(Alts_left, True)
             Alts_right_list = haplotype_alts_list(Alts_right, False)
