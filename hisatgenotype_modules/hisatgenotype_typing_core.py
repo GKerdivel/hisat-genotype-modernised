@@ -257,6 +257,36 @@ def haplotype_alts_list(haplotype_alts, left = True):
     return sorted(haplotype_list, key = lambda x: x[0])
 
 
+def add_novel_var(gene_vars,
+                  gene_var_list,
+                  novel_var_count,
+                  var_type,
+                  var_pos,
+                  var_data):
+    var_idx = typing_common.lower_bound(gene_var_list, var_pos)
+    while var_idx < len(gene_var_list):
+        pos_, id_ = gene_var_list[var_idx]
+        if pos_ > var_pos:
+            break
+        if pos_ == var_pos:
+            type_, _, data_ = gene_vars[id_]
+            assert type_ != var_type or data_ != var_data
+            if type_ != var_type:
+                if var_type == "insertion":
+                    break
+                elif var_type == "single" and type_ == "deletion":
+                    break
+            else:
+                if var_data < data_:
+                    break
+        var_idx += 1
+    var_id = "nv%d" % novel_var_count
+    assert var_id not in gene_vars
+    gene_vars[var_id] = [var_type, var_pos, var_data]
+    gene_var_list.insert(var_idx, [var_pos, var_id])
+    return var_id, novel_var_count + 1
+
+
 def typing(simulation,
            full_path_base_fname,
            locus_list,
@@ -412,34 +442,6 @@ def typing(simulation,
                 gene_var_maxrights[var_id] = cur_maxright
                     
             var_count = {}
-            def add_novel_var(gene_vars,
-                              gene_var_list,
-                              novel_var_count,
-                              var_type,
-                              var_pos,
-                              var_data):
-                var_idx = typing_common.lower_bound(gene_var_list, var_pos)
-                while var_idx < len(gene_var_list):
-                    pos_, id_ = gene_var_list[var_idx]
-                    if pos_ > var_pos:
-                        break
-                    if pos_ == var_pos:
-                        type_, _, data_ = gene_vars[id_]
-                        assert type_ != var_type or data_ != var_data
-                        if type_ != var_type:
-                            if var_type == "insertion":
-                                break
-                            elif var_type == "single" and type_ == "deletion":
-                                break
-                        else:
-                            if var_data < data_:
-                                break
-                    var_idx += 1
-                var_id = "nv%d" % novel_var_count
-                assert var_id not in gene_vars
-                gene_vars[var_id] = [var_type, var_pos, var_data]
-                gene_var_list.insert(var_idx, [var_pos, var_id])                
-                return var_id, novel_var_count + 1
 
             if not os.path.exists(alignment_fname + ".bai"):
                 run_command(["samtools", "index", alignment_fname], check=True)
