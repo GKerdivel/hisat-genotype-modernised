@@ -326,6 +326,83 @@ def choose_pairs(left_positive_hts, right_positive_hts, pair_interdist):
     return left_positive_hts, right_positive_hts
 
 
+def get_exon_haplotypes(ht, exons, gene_vars):
+    if len(exons) <= 0:
+        return []
+
+    debug_ht = deepcopy(ht)
+    ht = ht.split('-')
+    assert len(ht) >= 2
+    ht[0], ht[-1] = int(ht[0]), int(ht[-1])
+    exon_hts = []
+    for e_left, e_right in exons:
+        assert len(ht) >= 2
+        ht_left, ht_right = ht[0], ht[-1]
+        if e_left > ht_right or e_right < ht_left:
+            continue
+
+        new_ht = deepcopy(ht)
+        if ht_left < e_left:
+            split = False
+            for i in range(1, len(new_ht) - 1):
+                var_id = new_ht[i]
+                type, left, data = gene_vars[var_id]
+                if (type != "deletion" and left >= e_left) \
+                        or (type == "deletion"
+                                and left - 1 >= e_left):
+                    ht_left = e_left
+                    new_ht = [ht_left] + new_ht[i:]
+                    split = True
+                    break
+                if type == "deletion":
+                    right = left + int(data)
+                    if right >= e_left:
+                        ht_left = right
+                        new_ht = [right] + new_ht[i+1:]
+                        split = True
+                        break
+            if not split:
+                ht_left = e_left
+                new_ht = [ht_left, ht_right]
+        assert ht_left >= e_left
+        if ht_right > e_right:
+            split = False
+            for i in reversed(range(1, len(new_ht) - 1)):
+                var_id = new_ht[i]
+                type, right, data = gene_vars[var_id]
+                if type == "deletion":
+                    right = right + int(data) - 1
+                if (type != "deletion" and right <= e_right) \
+                        or (type == "deletion"
+                                and right + 1 <= e_right):
+                    ht_right = e_right
+                    new_ht = new_ht[:i+1] + [ht_right]
+                    split = True
+                    break
+                if type == "deletion":
+                    left = right - int(data)
+                    if left <= e_right:
+                        ht_right = left
+                        new_ht = new_ht[:i] + [ht_right]
+                        split = True
+                        break
+            if not split:
+                ht_right = e_right
+                new_ht = [ht_left, ht_right]
+
+        if len(new_ht) == 2:
+            new_ht = "%d-%d" % (new_ht[0], new_ht[-1])
+        else:
+            assert len(new_ht) > 2
+            new_ht = "%d-%s-%d" % (new_ht[0],
+                                   '-'.join(new_ht[1:-1]),
+                                   new_ht[-1])
+        assert ht_left <= ht_right
+        exon_hts.append(new_ht)
+
+    return exon_hts
+
+
 def typing(simulation,
            full_path_base_fname,
            locus_list,
@@ -722,81 +799,6 @@ def typing(simulation,
 
                 # Identify best pairs
 
-                def get_exon_haplotypes(ht, exons):
-                    if len(exons) <= 0:
-                        return []
-                    
-                    debug_ht = deepcopy(ht)
-                    ht = ht.split('-')
-                    assert len(ht) >= 2
-                    ht[0], ht[-1] = int(ht[0]), int(ht[-1])
-                    exon_hts = []
-                    for e_left, e_right in exons:
-                        assert len(ht) >= 2
-                        ht_left, ht_right = ht[0], ht[-1]
-                        if e_left > ht_right or e_right < ht_left:
-                            continue
-
-                        new_ht = deepcopy(ht)
-                        if ht_left < e_left:
-                            split = False
-                            for i in range(1, len(new_ht) - 1):
-                                var_id = new_ht[i]
-                                type, left, data = gene_vars[var_id]
-                                if (type != "deletion" and left >= e_left) \
-                                        or (type == "deletion" 
-                                                and left - 1 >= e_left):
-                                    ht_left = e_left
-                                    new_ht = [ht_left] + new_ht[i:]
-                                    split = True
-                                    break
-                                if type == "deletion":
-                                    right = left + int(data)
-                                    if right >= e_left:
-                                        ht_left = right
-                                        new_ht = [right] + new_ht[i+1:]
-                                        split = True
-                                        break
-                            if not split:
-                                ht_left = e_left
-                                new_ht = [ht_left, ht_right]
-                        assert ht_left >= e_left
-                        if ht_right > e_right:
-                            split = False
-                            for i in reversed(range(1, len(new_ht) - 1)):
-                                var_id = new_ht[i]
-                                type, right, data = gene_vars[var_id]
-                                if type == "deletion":
-                                    right = right + int(data) - 1
-                                if (type != "deletion" and right <= e_right) \
-                                        or (type == "deletion" 
-                                                and right + 1 <= e_right):
-                                    ht_right = e_right
-                                    new_ht = new_ht[:i+1] + [ht_right]
-                                    split = True
-                                    break
-                                if type == "deletion":
-                                    left = right - int(data)
-                                    if left <= e_right:
-                                        ht_right = left
-                                        new_ht = new_ht[:i] + [ht_right]
-                                        split = True
-                                        break
-                            if not split:
-                                ht_right = e_right
-                                new_ht = [ht_left, ht_right]
-
-                        if len(new_ht) == 2:
-                            new_ht = "%d-%d" % (new_ht[0], new_ht[-1])
-                        else:
-                            assert len(new_ht) > 2
-                            new_ht = "%d-%s-%d" % (new_ht[0], 
-                                                   '-'.join(new_ht[1:-1]), 
-                                                   new_ht[-1])
-                        assert ht_left <= ht_right
-                        exon_hts.append(new_ht)
-
-                    return exon_hts
 
                 # Positive evidence for left and right reads
                 left_positive_hts  = set()
@@ -1259,14 +1261,14 @@ def typing(simulation,
                                 
                                 primary_exon_hts \
                                     = get_exon_haplotypes(positive_ht, 
-                                                          ref_primary_exons)
+                                                          ref_primary_exons, gene_vars)
                                 for exon_ht in primary_exon_hts:
                                     add_count(Gene_primary_exons_count_per_read, 
                                               exon_ht, 
                                               1)
                                 
                                 exon_hts = get_exon_haplotypes(positive_ht, 
-                                                               ref_exons)
+                                                               ref_exons, gene_vars)
                                 for exon_ht in exon_hts:
                                     add_count(Gene_exons_count_per_read, 
                                               exon_ht, 
@@ -1561,12 +1563,12 @@ def typing(simulation,
                             = choose_pairs(left_positive_hts, right_positive_hts, pair_interdist)
                     for positive_ht in left_positive_hts | right_positive_hts:
                         primary_exon_hts = get_exon_haplotypes(positive_ht, 
-                                                               ref_primary_exons)
+                                                               ref_primary_exons, gene_vars)
                         for exon_ht in primary_exon_hts:
                             add_count(Gene_primary_exons_count_per_read, 
                                       exon_ht, 
                                       1)
-                        exon_hts = get_exon_haplotypes(positive_ht, ref_exons)
+                        exon_hts = get_exon_haplotypes(positive_ht, ref_exons, gene_vars)
                         for exon_ht in exon_hts:
                             add_count(Gene_exons_count_per_read, 
                                       exon_ht, 
