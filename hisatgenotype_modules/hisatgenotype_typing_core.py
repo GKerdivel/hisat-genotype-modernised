@@ -287,6 +287,45 @@ def add_novel_var(gene_vars,
     return var_id, novel_var_count + 1
 
 
+def choose_pairs(left_positive_hts, right_positive_hts, pair_interdist):
+    if len(left_positive_hts) > 0 \
+            and len(right_positive_hts) > 0 \
+            and max(len(left_positive_hts),
+                    len(right_positive_hts)) >= 2:
+        expected_inter_dist = pair_interdist
+
+        best_diff = sys.maxsize
+        picked = []
+        for left_ht_str in left_positive_hts:
+            left_ht = left_ht_str.split('-')
+            l_left, l_right = int(left_ht[0]), int(left_ht[-1])
+            for right_ht_str in right_positive_hts:
+                right_ht = right_ht_str.split('-')
+                r_left  = int(right_ht[0])
+                r_right = int(right_ht[-1])
+                if l_right < r_right:
+                    inter_dist = r_left - l_right - 1
+                else:
+                    inter_dist = l_left - r_right - 1
+
+                cur_diff = abs(expected_inter_dist - inter_dist)
+                if best_diff > cur_diff:
+                    best_diff = cur_diff
+                    picked = [[left_ht_str, right_ht_str]]
+                elif best_diff == cur_diff:
+                    picked.append([left_ht_str, right_ht_str])
+
+        assert len(picked) > 0
+
+        left_positive_hts  = set()
+        right_positive_hts = set()
+        for left_ht_str, right_ht_str in picked:
+            left_positive_hts.add(left_ht_str)
+            right_positive_hts.add(right_ht_str)
+
+    return left_positive_hts, right_positive_hts
+
+
 def typing(simulation,
            full_path_base_fname,
            locus_list,
@@ -682,43 +721,6 @@ def typing(simulation,
                     return len(alleles)
 
                 # Identify best pairs
-                def choose_pairs(left_positive_hts, right_positive_hts):
-                    if len(left_positive_hts) > 0 \
-                            and len(right_positive_hts) > 0 \
-                            and max(len(left_positive_hts), 
-                                    len(right_positive_hts)) >= 2:
-                        expected_inter_dist = pair_interdist
-                            
-                        best_diff = sys.maxsize
-                        picked = []                                
-                        for left_ht_str in left_positive_hts:
-                            left_ht = left_ht_str.split('-')
-                            l_left, l_right = int(left_ht[0]), int(left_ht[-1])
-                            for right_ht_str in right_positive_hts:
-                                right_ht = right_ht_str.split('-')
-                                r_left  = int(right_ht[0])
-                                r_right = int(right_ht[-1])
-                                if l_right < r_right:
-                                    inter_dist = r_left - l_right - 1
-                                else:
-                                    inter_dist = l_left - r_right - 1
-
-                                cur_diff = abs(expected_inter_dist - inter_dist)
-                                if best_diff > cur_diff:
-                                    best_diff = cur_diff
-                                    picked = [[left_ht_str, right_ht_str]]
-                                elif best_diff == cur_diff:
-                                    picked.append([left_ht_str, right_ht_str])
-
-                        assert len(picked) > 0
-
-                        left_positive_hts  = set()
-                        right_positive_hts = set()
-                        for left_ht_str, right_ht_str in picked:
-                            left_positive_hts.add(left_ht_str)
-                            right_positive_hts.add(right_ht_str)
-
-                    return left_positive_hts, right_positive_hts
 
                 def get_exon_haplotypes(ht, exons):
                     if len(exons) <= 0:
@@ -1556,8 +1558,7 @@ def typing(simulation,
                         # Updating Pairs of haplotypes
                         left_positive_hts, \
                           right_positive_hts \
-                            = choose_pairs(left_positive_hts, 
-                                           right_positive_hts)                            
+                            = choose_pairs(left_positive_hts, right_positive_hts, pair_interdist)
                     for positive_ht in left_positive_hts | right_positive_hts:
                         primary_exon_hts = get_exon_haplotypes(positive_ht, 
                                                                ref_primary_exons)
