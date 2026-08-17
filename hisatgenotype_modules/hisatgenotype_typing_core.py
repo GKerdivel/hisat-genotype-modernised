@@ -403,6 +403,20 @@ def get_exon_haplotypes(ht, exons, gene_vars):
     return exon_hts
 
 
+def add_alleles(alleles, allele, Gene_counts, Gene_cmpt):
+    if not allele in Gene_counts:
+        Gene_counts[allele] = 1
+    else:
+        Gene_counts[allele] += 1
+
+    cur_cmpt = sorted(list(alleles))
+    cur_cmpt = '-'.join(cur_cmpt)
+    if not cur_cmpt in Gene_cmpt:
+        Gene_cmpt[cur_cmpt] = 1
+    else:
+        Gene_cmpt[cur_cmpt] += 1
+
+
 def typing(simulation,
            full_path_base_fname,
            locus_list,
@@ -1607,18 +1621,6 @@ def typing(simulation,
                 
             else:
                 assert index_type == "linear"
-                def add_alleles(alleles):
-                    if not allele in Gene_counts:
-                        Gene_counts[allele] = 1
-                    else:
-                        Gene_counts[allele] += 1
-
-                    cur_cmpt = sorted(list(alleles))
-                    cur_cmpt = '-'.join(cur_cmpt)
-                    if not cur_cmpt in Gene_cmpt:
-                        Gene_cmpt[cur_cmpt] = 1
-                    else:
-                        Gene_cmpt[cur_cmpt] += 1
 
                 prev_read_id = None
                 prev_AS      = None
@@ -1646,7 +1648,7 @@ def typing(simulation,
                         if alleles:
                             if aligner == "hisat2" \
                                     or (aligner == "bowtie2" and len(alleles) < 10):
-                                add_alleles(alleles)
+                                add_alleles(alleles, allele, Gene_counts, Gene_cmpt)
                             alleles = set()
                         prev_AS = None
                     if prev_AS != None and AS < prev_AS:
@@ -1658,7 +1660,7 @@ def typing(simulation,
                 check_process_returncode(alignview_proc)
 
                 if alleles:
-                    add_alleles(alleles)
+                    add_alleles(alleles, allele, Gene_counts, Gene_cmpt)
 
             Gene_counts = [[allele, count] for allele, count in Gene_counts.items()]
             Gene_counts = sorted(Gene_counts, key = lambda x: x[1], reverse = True)
