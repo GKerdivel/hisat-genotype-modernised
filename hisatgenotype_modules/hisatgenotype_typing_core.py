@@ -417,6 +417,77 @@ def add_alleles(alleles, allele, Gene_counts, Gene_cmpt):
         Gene_cmpt[cur_cmpt] += 1
 
 
+def add_stat(Gene_cmpt,
+             Gene_counts,
+             Gene_count_per_read,
+             include_alleles = set(),
+             *,
+             prev_read_id,
+             verbose):
+    if len(Gene_count_per_read) <= 0:
+        return ""
+    max_count = max(Gene_count_per_read.values())
+    cur_cmpt = set()
+    for allele, count in Gene_count_per_read.items():
+        if count < max_count:
+            continue
+        if len(include_alleles) > 0 \
+                and allele not in include_alleles:
+            continue
+
+        cur_cmpt.add(allele)
+        if allele not in Gene_counts:
+            Gene_counts[allele] = 1
+        else:
+            Gene_counts[allele] += 1
+
+    if len(cur_cmpt) == 0:
+        return ""
+
+    if verbose >= 2:
+        alleles = ["", ""]
+        allele1_found = False
+        allele2_found = False
+        if alleles[0] != "":
+            for allele, count in Gene_count_per_read.items():
+                if count < max_count:
+                    continue
+                if allele == alleles[0]:
+                    allele1_found = True
+                elif allele == alleles[1]:
+                    allele2_found = True
+            if allele1_found != allele2_found:
+                print((alleles[0],
+                       Gene_count_per_read[alleles[0]]),
+                      file=sys.stderr)
+                print((alleles[1],
+                       Gene_count_per_read[alleles[1]]),
+                      file=sys.stderr)
+                if allele1_found:
+                    print("%s\tread_id %s - %d vs. %d]"
+                           % (alleles[0],
+                              prev_read_id,
+                              max_count,
+                              Gene_count_per_read[alleles[1]]),
+                          file=sys.stderr)
+                else:
+                    print("%s\tread_id %s - %d vs. %d]"
+                           % (alleles[1],
+                              prev_read_id,
+                              max_count,
+                              Gene_count_per_read[alleles[0]]),
+                          file=sys.stderr)
+
+    cur_cmpt = sorted(list(cur_cmpt))
+    cur_cmpt = '-'.join(cur_cmpt)
+    if not cur_cmpt in Gene_cmpt:
+        Gene_cmpt[cur_cmpt] = 1
+    else:
+        Gene_cmpt[cur_cmpt] += 1
+
+    return cur_cmpt
+
+
 def typing(simulation,
            full_path_base_fname,
            locus_list,
@@ -1191,72 +1262,6 @@ def typing(simulation,
                     num_reads += 1
 
                     # Add count statistics to given gene information
-                    def add_stat(Gene_cmpt, 
-                                 Gene_counts, 
-                                 Gene_count_per_read, 
-                                 include_alleles = set()):
-                        if len(Gene_count_per_read) <= 0:
-                            return ""
-                        max_count = max(Gene_count_per_read.values())
-                        cur_cmpt = set()
-                        for allele, count in Gene_count_per_read.items():
-                            if count < max_count:
-                                continue
-                            if len(include_alleles) > 0 \
-                                    and allele not in include_alleles:
-                                continue
-                            
-                            cur_cmpt.add(allele)                    
-                            if allele not in Gene_counts:
-                                Gene_counts[allele] = 1
-                            else:
-                                Gene_counts[allele] += 1
-
-                        if len(cur_cmpt) == 0:
-                            return ""
-
-                        if verbose >= 2:
-                            alleles = ["", ""]
-                            allele1_found = False
-                            allele2_found = False
-                            if alleles[0] != "":
-                                for allele, count in Gene_count_per_read.items():
-                                    if count < max_count:
-                                        continue
-                                    if allele == alleles[0]:
-                                        allele1_found = True
-                                    elif allele == alleles[1]:
-                                        allele2_found = True
-                                if allele1_found != allele2_found:
-                                    print((alleles[0], 
-                                           Gene_count_per_read[alleles[0]]), 
-                                          file=sys.stderr)
-                                    print((alleles[1], 
-                                           Gene_count_per_read[alleles[1]]), 
-                                          file=sys.stderr)
-                                    if allele1_found:
-                                        print("%s\tread_id %s - %d vs. %d]" 
-                                               % (alleles[0], 
-                                                  prev_read_id, 
-                                                  max_count, 
-                                                  Gene_count_per_read[alleles[1]]), 
-                                              file=sys.stderr)
-                                    else:
-                                        print("%s\tread_id %s - %d vs. %d]" 
-                                               % (alleles[1], 
-                                                  prev_read_id, 
-                                                  max_count, 
-                                                  Gene_count_per_read[alleles[0]]), 
-                                              file=sys.stderr)
-
-                        cur_cmpt = sorted(list(cur_cmpt))
-                        cur_cmpt = '-'.join(cur_cmpt)
-                        if not cur_cmpt in Gene_cmpt:
-                            Gene_cmpt[cur_cmpt] = 1
-                        else:
-                            Gene_cmpt[cur_cmpt] += 1
-
-                        return cur_cmpt
 
                     if read_id != prev_read_id:
                         if prev_read_id != None:
@@ -1299,19 +1304,19 @@ def typing(simulation,
                                     = add_stat(Gene_primary_exons_cmpt, 
                                                Gene_primary_exons_counts, 
                                                Gene_primary_exons_count_per_read,
-                                               primary_exon_allele_rep_set)
+                                               primary_exon_allele_rep_set, prev_read_id=prev_read_id, verbose=verbose)
             
                                 cur_exons_cmpt = add_stat(Gene_exons_cmpt, 
                                                           Gene_exons_counts, 
                                                           Gene_exons_count_per_read, 
-                                                          allele_rep_set)
+                                                          allele_rep_set, prev_read_id=prev_read_id, verbose=verbose)
                                 cur_cmpt = add_stat(Gene_cmpt, 
                                                     Gene_counts, 
-                                                    Gene_count_per_read)
+                                                    Gene_count_per_read, prev_read_id=prev_read_id, verbose=verbose)
                             else:
                                 cur_cmpt = add_stat(Gene_cmpt, 
                                                     Gene_counts, 
-                                                    Gene_count_per_read)
+                                                    Gene_count_per_read, prev_read_id=prev_read_id, verbose=verbose)
                             for read_id_, read_id_i, read_node in read_nodes:
                                 asm_graph.add_node(read_id_,
                                                    read_id_i,
@@ -1595,14 +1600,14 @@ def typing(simulation,
                         add_stat(Gene_primary_exons_cmpt, 
                                  Gene_primary_exons_counts, 
                                  Gene_primary_exons_count_per_read, 
-                                 primary_exon_allele_rep_set)
+                                 primary_exon_allele_rep_set, prev_read_id=prev_read_id, verbose=verbose)
                         add_stat(Gene_exons_cmpt, 
                                  Gene_exons_counts, 
                                  Gene_exons_count_per_read, 
-                                 allele_rep_set)
+                                 allele_rep_set, prev_read_id=prev_read_id, verbose=verbose)
                     add_stat(Gene_cmpt, 
                              Gene_counts, 
-                             Gene_count_per_read)
+                             Gene_count_per_read, prev_read_id=prev_read_id, verbose=verbose)
                     for read_id_, read_id_i, read_node in read_nodes:
                         asm_graph.add_node(read_id_,
                                            read_id_i,
