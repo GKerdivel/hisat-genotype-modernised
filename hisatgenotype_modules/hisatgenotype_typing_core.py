@@ -488,6 +488,55 @@ def add_stat(Gene_cmpt,
     return cur_cmpt
 
 
+def create_allele_node(
+        allele_name,
+        *,
+        allele_nodes,
+        allele_vars,
+        gene_vars,
+        mpileup,
+        ref_seq,
+        simulation):
+    if allele_name in allele_nodes:
+        return allele_nodes[allele_name]
+    if allele_name in allele_vars:
+        var_ids = allele_vars[allele_name]
+    else:
+        var_ids = []
+    seq = list(ref_seq)  # sequence that node represents
+
+    # how sequence is related to backbone
+    var = ["" for i in range(len(ref_seq))]
+    for var_id in var_ids:
+        assert var_id in gene_vars
+        var_type, var_pos, var_data = gene_vars[var_id]
+        assert var_pos >= 0 and var_pos < len(ref_seq)
+        if var_type == "single":
+            seq[var_pos] = var_data
+            var[var_pos] = var_id
+        elif var_type == "deletion":
+            del_len = int(var_data)
+            assert var_pos + del_len <= len(ref_seq)
+            seq[var_pos:var_pos + del_len] = ['D'] * del_len
+            var[var_pos:var_pos + del_len] = [var_id] * del_len
+        else:
+            # DK - to be implemented for insertions
+            assert var_type == "insertion"
+
+    qual = ' ' * len(seq)
+    allele_node = assembly_graph.Node(allele_name,
+                                      0,
+                                      seq,
+                                      qual,
+                                      var,
+                                      ref_seq,
+                                      gene_vars,
+                                      mpileup,
+                                      simulation)
+    allele_nodes[allele_name] = allele_node
+    return allele_node
+
+
 def typing(simulation,
            full_path_base_fname,
            locus_list,
@@ -707,56 +756,17 @@ def typing(simulation,
 
             # Store de bruijn nodes that represent alleles
             allele_nodes = {}
-            def create_allele_node(allele_name):
-                if allele_name in allele_nodes:
-                    return allele_nodes[allele_name]
-                if allele_name in allele_vars:
-                    var_ids = allele_vars[allele_name]
-                else:
-                    var_ids = []
-                seq = list(ref_seq)  # sequence that node represents
-
-                # how sequence is related to backbone
-                var = ["" for i in range(len(ref_seq))]  
-                for var_id in var_ids:
-                    assert var_id in gene_vars
-                    var_type, var_pos, var_data = gene_vars[var_id]
-                    assert var_pos >= 0 and var_pos < len(ref_seq)
-                    if var_type == "single":
-                        seq[var_pos] = var_data
-                        var[var_pos] = var_id
-                    elif var_type == "deletion":
-                        del_len = int(var_data)
-                        assert var_pos + del_len <= len(ref_seq)
-                        seq[var_pos:var_pos + del_len] = ['D'] * del_len
-                        var[var_pos:var_pos + del_len] = [var_id] * del_len
-                    else:
-                        # DK - to be implemented for insertions
-                        assert var_type == "insertion"
-
-                qual = ' ' * len(seq)
-                allele_node = assembly_graph.Node(allele_name,
-                                                  0,
-                                                  seq,
-                                                  qual,
-                                                  var,
-                                                  ref_seq,
-                                                  gene_vars,
-                                                  mpileup,
-                                                  simulation)
-                allele_nodes[allele_name] = allele_node
-                return allele_node
 
             true_allele_nodes = {}
             if simulation:
                 for allele_name in test_Gene_names:
                     true_allele_nodes[allele_name] \
-                        = create_allele_node(allele_name)
+                        = create_allele_node(allele_name, allele_nodes=allele_nodes, allele_vars=allele_vars, gene_vars=gene_vars, mpileup=mpileup, ref_seq=ref_seq, simulation=simulation)
 
             display_allele_nodes = {} # other alleles to display on pdf
             for display_allele in display_alleles:
                 display_allele_nodes[display_allele] \
-                    = create_allele_node(display_allele)
+                    = create_allele_node(display_allele, allele_nodes=allele_nodes, allele_vars=allele_vars, gene_vars=gene_vars, mpileup=mpileup, ref_seq=ref_seq, simulation=simulation)
 
             # Assembly graph
             asm_graph = assembly_graph.Graph(ref_seq,
@@ -1815,7 +1825,7 @@ def typing(simulation,
                     if prob < 0.1: # abundance of 10%
                         break
                     predicted_allele_nodes[allele_name] \
-                        = create_allele_node(allele_name)
+                        = create_allele_node(allele_name, allele_nodes=allele_nodes, allele_vars=allele_vars, gene_vars=gene_vars, mpileup=mpileup, ref_seq=ref_seq, simulation=simulation)
                     allele_node_order.append([allele_name, prob])
                     if len(predicted_allele_nodes) >= 2:
                         break
