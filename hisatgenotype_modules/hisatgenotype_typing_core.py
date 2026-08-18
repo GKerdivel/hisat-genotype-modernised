@@ -537,6 +537,125 @@ def create_allele_node(
     return allele_node
 
 
+def compare_alleles(
+        vars1,
+        vars2,
+        print_output=True,
+        *,
+        gene_vars,
+        mpileup,
+        msg_out,
+        ref_exons,
+        ref_seq):
+    skip       = True
+    var_i      = 0
+    var_j      = 0
+    exon_i     = 0
+    mismatches = 0
+    allele_seq = list(ref_seq)
+    while var_i < len(vars1) and var_j < len(vars2):
+        cmp_var_id  = vars1[var_i]
+        node_var_id = vars2[var_j]
+        cmp_var     = gene_vars[cmp_var_id]
+        node_var    = gene_vars[node_var_id]
+        min_pos     = min(cmp_var[1], node_var[1])
+
+        cmp_var_in_exon  = False
+        node_var_in_exon = False
+        while exon_i < len(ref_exons):
+            exon_left, exon_right = ref_exons[exon_i]
+            if min_pos <= exon_right:
+                if cmp_var[1] >= exon_left \
+                        and cmp_var[1] <= exon_right:
+                    cmp_var_in_exon = True
+                else:
+                    cmp_var_in_exon = False
+                if node_var[1] >= exon_left \
+                        and node_var[1] <= exon_right:
+                    node_var_in_exon = True
+                else:
+                    node_var_in_exon = False
+                break
+            exon_i += 1
+
+        if cmp_var_id == node_var_id:
+            skip = False
+            if print_output:
+                for f_ in msg_out:
+                    if cmp_var_in_exon:
+                        print("\033[94mexon%d\033[00m" % (exon_i + 1),
+                            file=f_)
+                    print(cmp_var_id,
+                        cmp_var,
+                        "\t\t\t", mpileup[cmp_var[1]],
+                        file=f_)
+            var_i += 1
+            var_j += 1
+
+            var_type, var_pos, var_data = cmp_var
+            if var_type == "single":
+                allele_seq[var_pos] = var_data
+            elif var_type == "deletion":
+                var_data = int(var_data)
+                allele_seq[var_pos:var_pos+var_data] = '.' * var_data
+            else:
+                assert var_type == "insertion"
+            continue
+        if cmp_var[1] <= node_var[1]:
+            if not skip:
+                if (var_i > 0 and var_i + 1 < len(vars1)) \
+                        or cmp_var[0] != "deletion":
+                    if print_output:
+                        if cmp_var_in_exon:
+                            for f_ in msg_out:
+                                print("\033[94mexon%d\033[00m"
+                                       % (exon_i + 1),
+                                      file=f_)
+                        for f_ in msg_out:
+                            print("***",
+                                    cmp_var_id,
+                                    cmp_var,
+                                    "==",
+                                    "\t\t\t",
+                                    mpileup[cmp_var[1]],
+                                  file=sys.stderr)
+                    mismatches += 1
+            var_i += 1
+        else:
+            if print_output:
+                if node_var_in_exon:
+                    for f_ in msg_out:
+                        print("\033[94mexon%d\033[00m"
+                               % (exon_i + 1),
+                              file=f_)
+                for f_ in msg_out:
+                    print("*** ==",
+                            node_var_id,
+                            node_var,
+                            "\t\t\t",
+                            mpileup[node_var[1]],
+                          file=f_)
+            mismatches += 1
+            var_j += 1
+
+    allele_exons = ref_exons[:]
+    allele_seq = ''.join(allele_seq)
+    del_counts = []
+    for del_i in range(len(allele_seq)):
+        del_count = 0 if del_i == 0 else del_counts[-1]
+        if allele_seq[del_i] == '.':
+            del_count += 1
+        del_counts.append(del_count)
+    for exon_i in range(len(allele_exons)):
+        exon_left, exon_right = allele_exons[exon_i]
+        exon_left            -= del_counts[exon_left]
+        exon_right           -= del_counts[exon_right]
+        allele_exons[exon_i]  = [exon_left, exon_right]
+
+    allele_seq = allele_seq.replace('.', '')
+    return allele_seq, allele_exons, mismatches
+
+
 def typing(simulation,
            full_path_base_fname,
            locus_list,
@@ -1874,116 +1993,6 @@ def typing(simulation,
                         file=sys.stderr)
                     asm_graph.print_node_comparison(asm_graph.true_allele_nodes)
 
-                def compare_alleles(vars1, 
-                                    vars2, 
-                                    print_output = True):
-                    skip       = True
-                    var_i      = 0
-                    var_j      = 0
-                    exon_i     = 0
-                    mismatches = 0
-                    allele_seq = list(ref_seq)
-                    while var_i < len(vars1) and var_j < len(vars2):
-                        cmp_var_id  = vars1[var_i]
-                        node_var_id = vars2[var_j]
-                        cmp_var     = gene_vars[cmp_var_id]
-                        node_var    = gene_vars[node_var_id]
-                        min_pos     = min(cmp_var[1], node_var[1])
-
-                        cmp_var_in_exon  = False
-                        node_var_in_exon = False
-                        while exon_i < len(ref_exons):
-                            exon_left, exon_right = ref_exons[exon_i]
-                            if min_pos <= exon_right:
-                                if cmp_var[1] >= exon_left \
-                                        and cmp_var[1] <= exon_right:
-                                    cmp_var_in_exon = True
-                                else:
-                                    cmp_var_in_exon = False
-                                if node_var[1] >= exon_left \
-                                        and node_var[1] <= exon_right:
-                                    node_var_in_exon = True
-                                else:
-                                    node_var_in_exon = False                                
-                                break
-                            exon_i += 1
-                        
-                        if cmp_var_id == node_var_id:
-                            skip = False
-                            if print_output:
-                                for f_ in msg_out:
-                                    if cmp_var_in_exon:
-                                        print("\033[94mexon%d\033[00m" % (exon_i + 1), 
-                                            file=f_)
-                                    print(cmp_var_id, 
-                                        cmp_var, 
-                                        "\t\t\t", mpileup[cmp_var[1]], 
-                                        file=f_)
-                            var_i += 1
-                            var_j += 1
-
-                            var_type, var_pos, var_data = cmp_var
-                            if var_type == "single":
-                                allele_seq[var_pos] = var_data
-                            elif var_type == "deletion":
-                                var_data = int(var_data)
-                                allele_seq[var_pos:var_pos+var_data] = '.' * var_data
-                            else:
-                                assert var_type == "insertion"
-                            continue
-                        if cmp_var[1] <= node_var[1]:
-                            if not skip:
-                                if (var_i > 0 and var_i + 1 < len(vars1)) \
-                                        or cmp_var[0] != "deletion":
-                                    if print_output:
-                                        if cmp_var_in_exon:
-                                            for f_ in msg_out:
-                                                print("\033[94mexon%d\033[00m" 
-                                                       % (exon_i + 1), 
-                                                      file=f_)
-                                        for f_ in msg_out:
-                                            print("***", 
-                                                    cmp_var_id, 
-                                                    cmp_var, 
-                                                    "==", 
-                                                    "\t\t\t", 
-                                                    mpileup[cmp_var[1]], 
-                                                  file=sys.stderr)
-                                    mismatches += 1
-                            var_i += 1
-                        else:
-                            if print_output:
-                                if node_var_in_exon:
-                                    for f_ in msg_out:
-                                        print("\033[94mexon%d\033[00m" 
-                                               % (exon_i + 1), 
-                                              file=f_)
-                                for f_ in msg_out:
-                                    print("*** ==", 
-                                            node_var_id, 
-                                            node_var, 
-                                            "\t\t\t", 
-                                            mpileup[node_var[1]], 
-                                          file=f_)
-                            mismatches += 1
-                            var_j += 1
-
-                    allele_exons = ref_exons[:]
-                    allele_seq = ''.join(allele_seq)
-                    del_counts = []
-                    for del_i in range(len(allele_seq)):
-                        del_count = 0 if del_i == 0 else del_counts[-1]
-                        if allele_seq[del_i] == '.':
-                            del_count += 1
-                        del_counts.append(del_count)
-                    for exon_i in range(len(allele_exons)):
-                        exon_left, exon_right = allele_exons[exon_i]
-                        exon_left            -= del_counts[exon_left]
-                        exon_right           -= del_counts[exon_right]
-                        allele_exons[exon_i]  = [exon_left, exon_right]
-                        
-                    allele_seq = allele_seq.replace('.', '')
-                    return allele_seq, allele_exons, mismatches
                     
                 tmp_nodes = asm_graph.nodes
                 for f_ in msg_out:
@@ -2027,7 +2036,7 @@ def typing(simulation,
                         allele_seq, \
                             allele_exons, \
                             allele_mm \
-                            = compare_alleles(cmp_vars, node_vars)
+                            = compare_alleles(cmp_vars, node_vars, gene_vars=gene_vars, mpileup=mpileup, msg_out=msg_out, ref_exons=ref_exons, ref_seq=ref_seq)
 
                         for f_ in msg_out:
                             print("vs.", allele_name, 
@@ -2071,7 +2080,7 @@ def typing(simulation,
                     
                     _, _, tmp_mismatches = compare_alleles(cmp_vars, 
                                                             node_vars, 
-                                                            print_output = False)
+                                                            print_output = False, gene_vars=gene_vars, mpileup=mpileup, msg_out=msg_out, ref_exons=ref_exons, ref_seq=ref_seq)
                     for f_ in msg_out:
                         print("\t\t%s:" % max_allele_name, 
                               max_common, 
