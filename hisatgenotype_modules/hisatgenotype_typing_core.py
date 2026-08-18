@@ -656,6 +656,72 @@ def compare_alleles(
     return allele_seq, allele_exons, mismatches
 
 
+def add_count(
+        count_per_read,
+        ht,
+        add,
+        *,
+        Genes,
+        Links,
+        base_fname,
+        gene,
+        gene_var_list,
+        gene_var_maxrights,
+        gene_vars,
+        ref_allele):
+    if base_fname == "genome" and len(count_per_read) == 1:
+        for allele in count_per_read.keys():
+            count_per_read[allele] = add
+        return
+
+    orig_ht = ht
+    ht = ht.split('-')
+
+    assert len(ht) >= 2
+    left  = int(ht[0])
+    right = int(ht[-1])
+    assert left <= right
+
+    ht = ht[1:-1]
+    alleles = set(Genes[gene].keys()) - set([ref_allele])
+    for i in range(len(ht)):
+        var_id = ht[i]
+        if var_id.startswith("nv") or \
+           var_id not in Links:
+            continue
+        alleles &= set(Links[var_id])
+    ht = set(ht)
+
+    tmp_alleles = set()
+    var_idx = typing_common.lower_bound(gene_var_list, right + 1)
+    var_idx = min(var_idx, len(gene_var_list) - 1)
+    while var_idx >= 0:
+        _, var_id = gene_var_list[var_idx]
+        if var_id.startswith("nv") \
+                or var_id in ht \
+                or var_id not in Links:
+            var_idx -= 1
+            continue
+        if var_id in gene_var_maxrights \
+                and gene_var_maxrights[var_id] < left:
+            break
+        var_type, var_left, var_data = gene_vars[var_id]
+        var_right = var_left
+        if var_type == "deletion":
+            var_right = var_left + int(var_data) - 1
+        if (var_left >= left and var_left <= right) \
+                or (var_right >= left and var_right <= right):
+            tmp_alleles |= set(Links[var_id])
+        var_idx -= 1
+    alleles -= tmp_alleles
+    alleles &= set(count_per_read.keys())
+
+    for allele in alleles:
+        count_per_read[allele] += add
+
+    return len(alleles)
+
+
 def typing(simulation,
            full_path_base_fname,
            locus_list,
@@ -958,58 +1024,6 @@ def typing(simulation,
                 read_nodes = []
 
                 # Get number of alleles read aligns to
-                def add_count(count_per_read, ht, add):
-                    if base_fname == "genome" and len(count_per_read) == 1:
-                        for allele in count_per_read.keys():
-                            count_per_read[allele] = add
-                        return
-                    
-                    orig_ht = ht
-                    ht = ht.split('-')
-
-                    assert len(ht) >= 2
-                    left  = int(ht[0])
-                    right = int(ht[-1])
-                    assert left <= right
-
-                    ht = ht[1:-1]
-                    alleles = set(Genes[gene].keys()) - set([ref_allele])
-                    for i in range(len(ht)):
-                        var_id = ht[i]
-                        if var_id.startswith("nv") or \
-                           var_id not in Links:
-                            continue
-                        alleles &= set(Links[var_id])
-                    ht = set(ht)
-
-                    tmp_alleles = set()
-                    var_idx = typing_common.lower_bound(gene_var_list, right + 1)
-                    var_idx = min(var_idx, len(gene_var_list) - 1)
-                    while var_idx >= 0:
-                        _, var_id = gene_var_list[var_idx]
-                        if var_id.startswith("nv") \
-                                or var_id in ht \
-                                or var_id not in Links:
-                            var_idx -= 1
-                            continue
-                        if var_id in gene_var_maxrights \
-                                and gene_var_maxrights[var_id] < left:
-                            break
-                        var_type, var_left, var_data = gene_vars[var_id]
-                        var_right = var_left
-                        if var_type == "deletion":
-                            var_right = var_left + int(var_data) - 1
-                        if (var_left >= left and var_left <= right) \
-                                or (var_right >= left and var_right <= right):
-                            tmp_alleles |= set(Links[var_id])
-                        var_idx -= 1                        
-                    alleles -= tmp_alleles
-                    alleles &= set(count_per_read.keys())
-                    
-                    for allele in alleles:
-                        count_per_read[allele] += add
-
-                    return len(alleles)
 
                 # Identify best pairs
 
@@ -1411,20 +1425,20 @@ def typing(simulation,
                                     = get_exon_haplotypes(positive_ht, 
                                                           ref_primary_exons, gene_vars)
                                 for exon_ht in primary_exon_hts:
-                                    add_count(Gene_primary_exons_count_per_read, 
-                                              exon_ht, 
-                                              1)
+                                    add_count(Gene_primary_exons_count_per_read,
+                                              exon_ht,
+                                              1, Genes=Genes, Links=Links, base_fname=base_fname, gene=gene, gene_var_list=gene_var_list, gene_var_maxrights=gene_var_maxrights, gene_vars=gene_vars, ref_allele=ref_allele)
                                 
                                 exon_hts = get_exon_haplotypes(positive_ht, 
                                                                ref_exons, gene_vars)
                                 for exon_ht in exon_hts:
-                                    add_count(Gene_exons_count_per_read, 
-                                              exon_ht, 
-                                              1)
+                                    add_count(Gene_exons_count_per_read,
+                                              exon_ht,
+                                              1, Genes=Genes, Links=Links, base_fname=base_fname, gene=gene, gene_var_list=gene_var_list, gene_var_maxrights=gene_var_maxrights, gene_vars=gene_vars, ref_allele=ref_allele)
                                 
-                                add_count(Gene_count_per_read, 
-                                          positive_ht, 
-                                          1)                     
+                                add_count(Gene_count_per_read,
+                                          positive_ht,
+                                          1, Genes=Genes, Links=Links, base_fname=base_fname, gene=gene, gene_var_list=gene_var_list, gene_var_maxrights=gene_var_maxrights, gene_vars=gene_vars, ref_allele=ref_allele)
 
                             cur_cmpt     = ""
                             cur_cmpt_gen = ""
@@ -1713,17 +1727,17 @@ def typing(simulation,
                         primary_exon_hts = get_exon_haplotypes(positive_ht, 
                                                                ref_primary_exons, gene_vars)
                         for exon_ht in primary_exon_hts:
-                            add_count(Gene_primary_exons_count_per_read, 
-                                      exon_ht, 
-                                      1)
+                            add_count(Gene_primary_exons_count_per_read,
+                                      exon_ht,
+                                      1, Genes=Genes, Links=Links, base_fname=base_fname, gene=gene, gene_var_list=gene_var_list, gene_var_maxrights=gene_var_maxrights, gene_vars=gene_vars, ref_allele=ref_allele)
                         exon_hts = get_exon_haplotypes(positive_ht, ref_exons, gene_vars)
                         for exon_ht in exon_hts:
-                            add_count(Gene_exons_count_per_read, 
-                                      exon_ht, 
-                                      1)
-                        add_count(Gene_count_per_read, 
-                                  positive_ht, 
-                                  1)
+                            add_count(Gene_exons_count_per_read,
+                                      exon_ht,
+                                      1, Genes=Genes, Links=Links, base_fname=base_fname, gene=gene, gene_var_list=gene_var_list, gene_var_maxrights=gene_var_maxrights, gene_vars=gene_vars, ref_allele=ref_allele)
+                        add_count(Gene_count_per_read,
+                                  positive_ht,
+                                  1, Genes=Genes, Links=Links, base_fname=base_fname, gene=gene, gene_var_list=gene_var_list, gene_var_maxrights=gene_var_maxrights, gene_vars=gene_vars, ref_allele=ref_allele)
 
                     if base_fname == "hla":
                         add_stat(Gene_primary_exons_cmpt, 
