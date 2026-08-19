@@ -306,6 +306,47 @@ Main script to extract variants:
 Inputs: Fasta, MSF, dat file with allele sequences
 Outputs: HISAT-genotype formatted database
 """
+def insertVar(type, info, *, Vars, backbone_freq, cmp_name, min_var_freq):
+    pos, backbone_pos, data = info
+    if type in "MI":
+        varKey = "%d-%s-%s" % (pos, type, data)
+    else:
+        varKey = "%d-%s-%d" % (pos, type, data)
+
+    if varKey not in Vars:
+        if type == 'M':
+            assert data in backbone_freq[backbone_pos], \
+                "Data %s not in backbone %s of type %s" % (
+                    data,
+                    backbone_freq[backbone_pos],
+                    type
+                )
+            freq = backbone_freq[backbone_pos][data]
+        elif type == 'D':
+            del_len = int(data)
+            freq    = 100.0
+            for d in range(del_len):
+                assert '.' in backbone_freq[backbone_pos + d]
+                freq2 = backbone_freq[backbone_pos + d]['.']
+                if freq2 < freq:
+                    freq = freq2
+        else:
+            assert type == 'I'
+            ins_len = len(data)
+            freq    = 100.0
+            for i in range(ins_len):
+                nt = data[i]
+                assert nt in backbone_freq[backbone_pos + i]
+                freq2 = backbone_freq[backbone_pos + i][nt]
+                if freq2 < freq:
+                    freq = freq2
+            assert freq <= min_var_freq
+
+        Vars[varKey] = [freq, [cmp_name]]
+    else:
+        Vars[varKey][1].append(cmp_name)
+
+
 def extract_vars(base_fname,
                  ix_dir,
                  locus_list,
@@ -835,45 +876,6 @@ def extract_vars(base_fname,
 
             # Insert Variants into Var dictionary variable
             # Inherits 4 variables from above and shouldn't be moved
-            def insertVar(type, info):
-                pos, backbone_pos, data = info
-                if type in "MI":
-                    varKey = "%d-%s-%s" % (pos, type, data)
-                else:
-                    varKey = "%d-%s-%d" % (pos, type, data)
-
-                if varKey not in Vars:
-                    if type == 'M':
-                        assert data in backbone_freq[backbone_pos], \
-                            "Data %s not in backbone %s of type %s" % (
-                                data, 
-                                backbone_freq[backbone_pos], 
-                                type
-                            )
-                        freq = backbone_freq[backbone_pos][data]
-                    elif type == 'D':
-                        del_len = int(data)
-                        freq    = 100.0
-                        for d in range(del_len):
-                            assert '.' in backbone_freq[backbone_pos + d]
-                            freq2 = backbone_freq[backbone_pos + d]['.']
-                            if freq2 < freq:
-                                freq = freq2
-                    else:
-                        assert type == 'I'
-                        ins_len = len(data)
-                        freq    = 100.0
-                        for i in range(ins_len):
-                            nt = data[i]
-                            assert nt in backbone_freq[backbone_pos + i]
-                            freq2 = backbone_freq[backbone_pos + i][nt]
-                            if freq2 < freq:
-                                freq = freq2
-                        assert freq <= min_var_freq
-                    
-                    Vars[varKey] = [freq, [cmp_name]]
-                else:
-                    Vars[varKey][1].append(cmp_name)
 
             insertion = []
             deletion  = []
@@ -884,17 +886,17 @@ def extract_vars(base_fname,
                 cc = cmp_seq[s]
                 if bc not in '.~' and cc not in '.~':
                     if insertion:
-                        insertVar('I', insertion)
+                        insertVar('I', insertion, Vars=Vars, backbone_freq=backbone_freq, cmp_name=cmp_name, min_var_freq=min_var_freq)
                         insertion = []
                     elif deletion:
-                        insertVar('D', deletion)
+                        insertVar('D', deletion, Vars=Vars, backbone_freq=backbone_freq, cmp_name=cmp_name, min_var_freq=min_var_freq)
                         deletion = []
                     if bc != cc:
                         mismatch = [s - ndots, s, cc]
-                        insertVar('M', mismatch)
+                        insertVar('M', mismatch, Vars=Vars, backbone_freq=backbone_freq, cmp_name=cmp_name, min_var_freq=min_var_freq)
                 elif bc == '.' and cc not in '.~':
                     if deletion:
-                        insertVar('D', deletion)
+                        insertVar('D', deletion, Vars=Vars, backbone_freq=backbone_freq, cmp_name=cmp_name, min_var_freq=min_var_freq)
                         deletion = []
                     if insertion:
                         insertion[2] += cc
@@ -902,7 +904,7 @@ def extract_vars(base_fname,
                         insertion = [s - ndots, s, cc]
                 elif bc not in '.~' and cc == '.':
                     if insertion:
-                        insertVar('I', insertion)
+                        insertVar('I', insertion, Vars=Vars, backbone_freq=backbone_freq, cmp_name=cmp_name, min_var_freq=min_var_freq)
                         insertion = []
                     if deletion:
                         deletion[2] += 1
@@ -913,9 +915,9 @@ def extract_vars(base_fname,
                     ndots += 1
 
             if insertion:
-                insertVar('I', insertion)
+                insertVar('I', insertion, Vars=Vars, backbone_freq=backbone_freq, cmp_name=cmp_name, min_var_freq=min_var_freq)
             elif deletion:
-                insertVar('D', deletion)
+                insertVar('D', deletion, Vars=Vars, backbone_freq=backbone_freq, cmp_name=cmp_name, min_var_freq=min_var_freq)
         print("Number of variants is %d." % (len(Vars.keys())), 
               file=sys.stderr)       
 
