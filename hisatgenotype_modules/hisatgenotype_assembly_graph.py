@@ -547,6 +547,9 @@ class Node:
         for out in outlist:
             print(out, file=output)
 
+def get_id_and_sub(id):
+    id_split = id.split('.')
+    return '.'.join(id_split[:-1]), int(id_split[-1])
 class Graph:
     def __init__(self,
                  backbone,
@@ -726,9 +729,6 @@ class Graph:
             add_node_seq(node_seq, id) 
             
         # AAA.1 => AAA, 1
-        def get_id_and_sub(id):
-            id_split = id.split('.')
-            return '.'.join(id_split[:-1]), int(id_split[-1])
 
         # Build and clean de Bruijn Graph
         try_hard = False
