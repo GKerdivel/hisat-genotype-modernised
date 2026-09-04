@@ -550,6 +550,16 @@ class Node:
 def get_id_and_sub(id):
     id_split = id.split('.')
     return '.'.join(id_split[:-1]), int(id_split[-1])
+def get_mate_num_ids(num_ids, *, id_to_num, num_to_id):
+    mate_num_ids = set()
+    for num_id in num_ids:
+        read_id = num_to_id[num_id]
+        mate_read_id = get_mate_node_id(read_id)
+        if mate_read_id in id_to_num:
+            mate_num_id   = id_to_num[mate_read_id]
+            mate_num_ids |= mate_num_id
+
+    return mate_num_ids
 class Graph:
     def __init__(self,
                  backbone,
@@ -1106,16 +1116,6 @@ class Graph:
                     for j2 in range(len(debruijn[j])):
                         path_queue.append("%d-%d" % (j, j2))
                         
-        def get_mate_num_ids(num_ids):
-            mate_num_ids = set()
-            for num_id in num_ids:
-                read_id = num_to_id[num_id]
-                mate_read_id = get_mate_node_id(read_id)
-                if mate_read_id in id_to_num:
-                    mate_num_id   = id_to_num[mate_read_id]
-                    mate_num_ids |= mate_num_id
-                    
-            return mate_num_ids
         
         ### Generate a compressed assembly graph
         paths = sorted(paths, key = lambda x: (x[0], x[1]))
@@ -1142,7 +1142,7 @@ class Graph:
                 left, right, num_ids = paths[i]
                 equiv_list[-1].append([[i], 
                                        num_ids, 
-                                       num_ids | get_mate_num_ids(num_ids), 
+                                       num_ids | get_mate_num_ids(num_ids, id_to_num=id_to_num, num_to_id=num_to_id),
                                        set()])
                 if p + 1 < p2:
                     assert p + 2 == p2
@@ -1159,7 +1159,7 @@ class Graph:
             if len(num_ids) <= 0:
                 continue
             classes[0][1] = num_ids
-            classes[0][2] = num_ids | get_mate_num_ids(num_ids)
+            classes[0][2] = num_ids | get_mate_num_ids(num_ids, id_to_num=id_to_num, num_to_id=num_to_id)
             new_equiv_list.append(classes)
         equiv_list = new_equiv_list
 
@@ -1522,7 +1522,7 @@ class Graph:
                     break
 
             for c in range(len(classes)):
-                classes[c][2] = classes[c][1] | get_mate_num_ids(classes[c][1])
+                classes[c][2] = classes[c][1] | get_mate_num_ids(classes[c][1], id_to_num=id_to_num, num_to_id=num_to_id)
 
             equiv_list[best_i] = classes            
             equiv_list         = equiv_list[:best_i2] + equiv_list[best_i2+1:]
