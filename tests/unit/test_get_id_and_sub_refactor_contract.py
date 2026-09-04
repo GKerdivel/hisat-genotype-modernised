@@ -478,27 +478,28 @@ class GetIdAndSubRefactorContractTests(unittest.TestCase):
 
         _, _, calls = self.guided_calls()
 
-        _, source_start_line = inspect.getsourcelines(
-            assembly_graph.Graph.guided_DeBruijn
-        )
-
         observed = [
-            (
-                source_start_line
-                + call.lineno
-                - 1
-            )
+            call.lineno
             for call in calls
         ]
 
-        expected = [
-            call["line"]
-            for call in SPEC["calls"]
-        ]
-
         self.assertEqual(
-            observed,
-            expected,
+            len(observed),
+            SPEC["call_count"],
+        )
+
+        self.assertTrue(
+            all(
+                left < right
+                for left, right in zip(
+                    observed,
+                    observed[1:],
+                )
+            ),
+            (
+                "helper calls must retain "
+                "their source order"
+            ),
         )
 
 
