@@ -560,6 +560,8 @@ def get_mate_num_ids(num_ids, *, id_to_num, num_to_id):
             mate_num_ids |= mate_num_id
 
     return mate_num_ids
+def del_row(classes, mat, r):
+    return classes[:r] + classes[r+1:], mat[:r] + mat[r+1:]
 class Graph:
     def __init__(self,
                  backbone,
@@ -1381,8 +1383,6 @@ class Graph:
             classes2 = equiv_list[best_i2]
 
             # Filter vertices further if necessary
-            def del_row(classes, mat, r):
-                return classes[:r] + classes[r+1:], mat[:r] + mat[r+1:]
             
             def del_col(classes, mat, c):                    
                 new_mat = []
