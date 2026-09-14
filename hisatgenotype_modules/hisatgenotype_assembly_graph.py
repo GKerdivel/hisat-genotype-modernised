@@ -562,6 +562,12 @@ def get_mate_num_ids(num_ids, *, id_to_num, num_to_id):
     return mate_num_ids
 def del_row(classes, mat, r):
     return classes[:r] + classes[r+1:], mat[:r] + mat[r+1:]
+def del_col(classes, mat, c):
+    new_mat = []
+    for row in mat:
+        row = row[:c] + row[c+1:]
+        new_mat.append(row)
+    return classes[:c] + classes[c+1:], new_mat
 class Graph:
     def __init__(self,
                  backbone,
@@ -1384,12 +1390,6 @@ class Graph:
 
             # Filter vertices further if necessary
             
-            def del_col(classes, mat, c):                    
-                new_mat = []
-                for row in mat:
-                    row = row[:c] + row[c+1:]
-                    new_mat.append(row)
-                return classes[:c] + classes[c+1:], new_mat
                 
             ## Forcing Collapse to at most two alleles
             assert len(classes) <= 2 and len(classes2) <= 2
