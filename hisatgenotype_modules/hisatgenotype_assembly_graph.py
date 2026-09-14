@@ -568,6 +568,14 @@ def del_col(classes, mat, c):
         row = row[:c] + row[c+1:]
         new_mat.append(row)
     return classes[:c] + classes[c+1:], new_mat
+def add_remove(classes, i, *, best_i, known_alleles, num_to_id, remove_list):
+    if known_alleles:
+        num_ids = classes[i][1]
+        num_ids = sorted(list(num_ids))
+        num_id  = num_ids[0]
+        node_id = "(%d-%d)%s" % (best_i, i, num_to_id[num_id])
+        remove_list.append([node_id])
+    classes = [classes[1-i]]
 class Graph:
     def __init__(self,
                  backbone,
@@ -1456,14 +1464,6 @@ class Graph:
                 classes[i] = classes2[j]
 
             remove_list = []
-            def add_remove(classes, i):
-                if known_alleles:
-                    num_ids = classes[i][1]
-                    num_ids = sorted(list(num_ids))
-                    num_id  = num_ids[0]
-                    node_id = "(%d-%d)%s" % (best_i, i, num_to_id[num_id])
-                    remove_list.append([node_id])
-                classes = [classes[1-i]]
                          
             if len(classes) == 1 and len(classes2) == 1:
                 add_merge(classes, classes2, 0, 0, 0)
@@ -1500,11 +1500,11 @@ class Graph:
                 if mat[0][0] > max(2, mat[1][0] * 6):
                     add_merge(classes, classes2, 0, 0, 0)
                     if len(classes[0][1]) > len(classes[1][1]) * 6:
-                        add_remove(classes, 1)
+                        add_remove(classes, 1, best_i=best_i, known_alleles=known_alleles, num_to_id=num_to_id, remove_list=remove_list)
                 elif mat[1][0] > max(2, mat[0][0] * 6):
                     add_merge(classes, classes2, 1, 0, 0)
                     if len(classes[1][1]) > len(classes[0][1]) * 6:
-                        add_remove(classes, 0)
+                        add_remove(classes, 0, best_i=best_i, known_alleles=known_alleles, num_to_id=num_to_id, remove_list=remove_list)
                 else:
                     add_merge(classes, classes2, 0, 0, 0)
                     add_merge(classes, classes2, 1, 0, 1)
