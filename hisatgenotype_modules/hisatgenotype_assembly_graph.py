@@ -601,6 +601,13 @@ def add_merge(classes, classes2, i, j, k, *, best_i, best_i2, known_alleles, mer
     classes[i][0]  = sorted(classes[i][0] + classes2[j][0])
     classes[i][1] |= classes2[j][1]
 
+def jaccard(setA, setB):
+    setA  = set(setA)
+    setB  = set(setB)
+    inter = len(setA & setB)+1
+    union = len(setA | setB)+1
+    return math.log10(float(inter)/float(union))
+
 class Graph:
     def __init__(self,
                  backbone,
@@ -1225,12 +1232,6 @@ class Graph:
             def annotate_contig(viterbi = False):
                 # Phasing Algorithm based on graph coloring and the principles behind viturbi algorithm
                 if viterbi:
-                    def jaccard(setA, setB):
-                        setA  = set(setA) 
-                        setB  = set(setB)
-                        inter = len(setA & setB)+1
-                        union = len(setA | setB)+1
-                        return math.log10(float(inter)/float(union))
 
                     # TODO: Work in progress building maximixing path
                     alleles = list(self.predicted_allele_nodes.keys())
