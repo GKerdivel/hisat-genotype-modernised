@@ -576,6 +576,17 @@ def add_remove(classes, i, *, best_i, known_alleles, num_to_id, remove_list):
         node_id = "(%d-%d)%s" % (best_i, i, num_to_id[num_id])
         remove_list.append([node_id])
     classes = [classes[1-i]]
+def add_copy(classes, classes2, i, j, k, *, best_i, best_i2, copy_list, known_alleles, num_to_id):
+    if known_alleles:
+        num_ids  = classes2[j][1]
+        num_ids  = sorted(list(num_ids))
+        num_id   = num_ids[0]
+        node_id  = "(%d-%d)%s" % (best_i2, j, num_to_id[num_id])
+        node_id2 = "(%d-%d)%s" % (best_i, k, num_to_id[num_id])
+        copy_list.append([node_id, node_id2])
+
+    classes[i] = classes2[j]
+
 class Graph:
     def __init__(self,
                  backbone,
@@ -1448,20 +1459,6 @@ class Graph:
                 classes[i][1] |= classes2[j][1]
 
             copy_list = []
-            def add_copy(classes, 
-                         classes2, 
-                         i, 
-                         j, 
-                         k):
-                if known_alleles:
-                    num_ids  = classes2[j][1]
-                    num_ids  = sorted(list(num_ids))
-                    num_id   = num_ids[0]
-                    node_id  = "(%d-%d)%s" % (best_i2, j, num_to_id[num_id])
-                    node_id2 = "(%d-%d)%s" % (best_i, k, num_to_id[num_id])
-                    copy_list.append([node_id, node_id2])
-
-                classes[i] = classes2[j]
 
             remove_list = []
                          
@@ -1487,10 +1484,10 @@ class Graph:
                                 or mat[0][1] > mat[0][0] * 2):
                         if mat[0][0] > mat[0][1]:
                             add_merge(classes, classes2, 0, 0, 0)
-                            add_copy(classes, classes2, 1, 1, 1)
+                            add_copy(classes, classes2, 1, 1, 1, best_i=best_i, best_i2=best_i2, copy_list=copy_list, known_alleles=known_alleles, num_to_id=num_to_id)
                         else:
                             assert mat[0][1] > mat[0][0]
-                            add_copy(classes, classes2, 0, 0, 0)
+                            add_copy(classes, classes2, 0, 0, 0, best_i=best_i, best_i2=best_i2, copy_list=copy_list, known_alleles=known_alleles, num_to_id=num_to_id)
                             add_merge(classes, classes2, 1, 1, 1)
                     else:
                         add_merge(classes, classes2, 0, 0, 0)
