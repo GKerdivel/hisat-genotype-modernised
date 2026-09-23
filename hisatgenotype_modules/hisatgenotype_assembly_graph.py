@@ -587,6 +587,20 @@ def add_copy(classes, classes2, i, j, k, *, best_i, best_i2, copy_list, known_al
 
     classes[i] = classes2[j]
 
+def add_merge(classes, classes2, i, j, k, *, best_i, best_i2, known_alleles, merge_list, num_to_id):
+    if known_alleles:
+        num_id1 = sorted(list(classes[i][1]))[0]
+        num_id2 = sorted(list(classes2[j][1]))[0]
+
+        node_id1 = "(%d-%d)%s" % (best_i, i, num_to_id[num_id1])
+        node_id2 = "(%d-%d)%s" % (best_i2, j, num_to_id[num_id2])
+        node_id3 = "(%d-%d)%s" % (best_i, k, num_to_id[min(num_id1,
+                                                           num_id2)])
+        merge_list.append([node_id1, node_id2, node_id3])
+
+    classes[i][0]  = sorted(classes[i][0] + classes2[j][0])
+    classes[i][1] |= classes2[j][1]
+
 class Graph:
     def __init__(self,
                  backbone,
@@ -1440,40 +1454,23 @@ class Graph:
                             classes2[0][1] -= excl_num_ids
 
             merge_list = []
-            def add_merge(classes, 
-                          classes2, 
-                          i, 
-                          j, 
-                          k):
-                if known_alleles:
-                    num_id1 = sorted(list(classes[i][1]))[0]
-                    num_id2 = sorted(list(classes2[j][1]))[0]
-
-                    node_id1 = "(%d-%d)%s" % (best_i, i, num_to_id[num_id1])
-                    node_id2 = "(%d-%d)%s" % (best_i2, j, num_to_id[num_id2])
-                    node_id3 = "(%d-%d)%s" % (best_i, k, num_to_id[min(num_id1, 
-                                                                       num_id2)])
-                    merge_list.append([node_id1, node_id2, node_id3])
-
-                classes[i][0]  = sorted(classes[i][0] + classes2[j][0])
-                classes[i][1] |= classes2[j][1]
 
             copy_list = []
 
             remove_list = []
                          
             if len(classes) == 1 and len(classes2) == 1:
-                add_merge(classes, classes2, 0, 0, 0)
+                add_merge(classes, classes2, 0, 0, 0, best_i=best_i, best_i2=best_i2, known_alleles=known_alleles, merge_list=merge_list, num_to_id=num_to_id)
                 
             elif len(classes) == 1:
                 if 0 not in classes[0][0] \
                         and mat[0][0] > max(2, mat[0][1] * 6) \
                         and len(classes2[0][1]) > len(classes2[1][1]) * 2:
-                    add_merge(classes, classes2, 0, 0, 0)
+                    add_merge(classes, classes2, 0, 0, 0, best_i=best_i, best_i2=best_i2, known_alleles=known_alleles, merge_list=merge_list, num_to_id=num_to_id)
                 elif 0 not in classes[0][0] \
                         and mat[0][1] > max(2, mat[0][0] * 6) \
                         and len(classes2[1][1]) > len(classes2[0][1]) * 2:
-                    add_merge(classes, classes2, 0, 1, 0)
+                    add_merge(classes, classes2, 0, 1, 0, best_i=best_i, best_i2=best_i2, known_alleles=known_alleles, merge_list=merge_list, num_to_id=num_to_id)
                 else:
                     classes.append(deepcopy(classes[0]))
 
@@ -1483,38 +1480,38 @@ class Graph:
                             and (mat[0][0] > mat[0][1] * 2 \
                                 or mat[0][1] > mat[0][0] * 2):
                         if mat[0][0] > mat[0][1]:
-                            add_merge(classes, classes2, 0, 0, 0)
+                            add_merge(classes, classes2, 0, 0, 0, best_i=best_i, best_i2=best_i2, known_alleles=known_alleles, merge_list=merge_list, num_to_id=num_to_id)
                             add_copy(classes, classes2, 1, 1, 1, best_i=best_i, best_i2=best_i2, copy_list=copy_list, known_alleles=known_alleles, num_to_id=num_to_id)
                         else:
                             assert mat[0][1] > mat[0][0]
                             add_copy(classes, classes2, 0, 0, 0, best_i=best_i, best_i2=best_i2, copy_list=copy_list, known_alleles=known_alleles, num_to_id=num_to_id)
-                            add_merge(classes, classes2, 1, 1, 1)
+                            add_merge(classes, classes2, 1, 1, 1, best_i=best_i, best_i2=best_i2, known_alleles=known_alleles, merge_list=merge_list, num_to_id=num_to_id)
                     else:
-                        add_merge(classes, classes2, 0, 0, 0)
-                        add_merge(classes, classes2, 1, 1, 1)
+                        add_merge(classes, classes2, 0, 0, 0, best_i=best_i, best_i2=best_i2, known_alleles=known_alleles, merge_list=merge_list, num_to_id=num_to_id)
+                        add_merge(classes, classes2, 1, 1, 1, best_i=best_i, best_i2=best_i2, known_alleles=known_alleles, merge_list=merge_list, num_to_id=num_to_id)
                         
             elif len(classes2) == 1:
                 if mat[0][0] > max(2, mat[1][0] * 6):
-                    add_merge(classes, classes2, 0, 0, 0)
+                    add_merge(classes, classes2, 0, 0, 0, best_i=best_i, best_i2=best_i2, known_alleles=known_alleles, merge_list=merge_list, num_to_id=num_to_id)
                     if len(classes[0][1]) > len(classes[1][1]) * 6:
                         add_remove(classes, 1, best_i=best_i, known_alleles=known_alleles, num_to_id=num_to_id, remove_list=remove_list)
                 elif mat[1][0] > max(2, mat[0][0] * 6):
-                    add_merge(classes, classes2, 1, 0, 0)
+                    add_merge(classes, classes2, 1, 0, 0, best_i=best_i, best_i2=best_i2, known_alleles=known_alleles, merge_list=merge_list, num_to_id=num_to_id)
                     if len(classes[1][1]) > len(classes[0][1]) * 6:
                         add_remove(classes, 0, best_i=best_i, known_alleles=known_alleles, num_to_id=num_to_id, remove_list=remove_list)
                 else:
-                    add_merge(classes, classes2, 0, 0, 0)
-                    add_merge(classes, classes2, 1, 0, 1)
+                    add_merge(classes, classes2, 0, 0, 0, best_i=best_i, best_i2=best_i2, known_alleles=known_alleles, merge_list=merge_list, num_to_id=num_to_id)
+                    add_merge(classes, classes2, 1, 0, 1, best_i=best_i, best_i2=best_i2, known_alleles=known_alleles, merge_list=merge_list, num_to_id=num_to_id)
                     
             else:                
                 score00 = mat[0][0] + mat[1][1]
                 score01 = mat[0][1] + mat[1][0]
                 if score00 > score01:
-                    add_merge(classes, classes2, 0, 0, 0)
-                    add_merge(classes, classes2, 1, 1, 1)
+                    add_merge(classes, classes2, 0, 0, 0, best_i=best_i, best_i2=best_i2, known_alleles=known_alleles, merge_list=merge_list, num_to_id=num_to_id)
+                    add_merge(classes, classes2, 1, 1, 1, best_i=best_i, best_i2=best_i2, known_alleles=known_alleles, merge_list=merge_list, num_to_id=num_to_id)
                 elif score00 < score01:
-                    add_merge(classes, classes2, 0, 1, 0)
-                    add_merge(classes, classes2, 1, 0, 1)
+                    add_merge(classes, classes2, 0, 1, 0, best_i=best_i, best_i2=best_i2, known_alleles=known_alleles, merge_list=merge_list, num_to_id=num_to_id)
+                    add_merge(classes, classes2, 1, 0, 1, best_i=best_i, best_i2=best_i2, known_alleles=known_alleles, merge_list=merge_list, num_to_id=num_to_id)
                 else:
                     break
 
