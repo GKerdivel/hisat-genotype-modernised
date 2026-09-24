@@ -608,6 +608,45 @@ def jaccard(setA, setB):
     union = len(setA | setB)+1
     return math.log10(float(inter)/float(union))
 
+def leftshift(seq, ref_seq):
+    seq_len = len(seq)
+    assert seq_len > 0 and seq[0] != 'D'
+
+    bp_i = 0
+    while bp_i < seq_len:
+        bp = seq[bp_i]
+        if bp != 'D':
+            bp_i += 1
+            continue
+        bp_j = bp_i + 1
+        while bp_j < seq_len:
+            bp2 = seq[bp_j]
+            if bp2 != 'D':
+                break
+            else:
+                bp_j += 1
+
+        if bp_j >= seq_len:
+            bp_i = bp_j
+            break
+
+        prev_i = bp_i
+        prev_j = bp_j
+        while bp_i > 0 \
+                and seq[bp_i-1] in "ACGT" \
+                and ref_seq[bp_j-1] in "ACGT":
+            if seq[bp_i-1] != ref_seq[bp_j-1]:
+                break
+            seq[bp_j-1] = seq[bp_i-1]
+            seq[bp_i-1] = 'D'
+            bp_i       -= 1
+            bp_j       -= 1
+        bp_i = bp_j
+        while bp_i < seq_len:
+            if seq[bp_i] in "ACGT":
+                break
+            bp_i += 1
+
 class Graph:
     def __init__(self,
                  backbone,
@@ -739,44 +778,6 @@ class Graph:
                 if len(seq) < k:
                     continue
 
-                def leftshift(seq, ref_seq):
-                    seq_len = len(seq)
-                    assert seq_len > 0 and seq[0] != 'D'
-
-                    bp_i = 0
-                    while bp_i < seq_len:
-                        bp = seq[bp_i]
-                        if bp != 'D':
-                            bp_i += 1
-                            continue
-                        bp_j = bp_i + 1
-                        while bp_j < seq_len:
-                            bp2 = seq[bp_j]
-                            if bp2 != 'D':
-                                break
-                            else:
-                                bp_j += 1
-
-                        if bp_j >= seq_len:
-                            bp_i = bp_j
-                            break
-
-                        prev_i = bp_i 
-                        prev_j = bp_j
-                        while bp_i > 0 \
-                                and seq[bp_i-1] in "ACGT" \
-                                and ref_seq[bp_j-1] in "ACGT":
-                            if seq[bp_i-1] != ref_seq[bp_j-1]:
-                                break
-                            seq[bp_j-1] = seq[bp_i-1]
-                            seq[bp_i-1] = 'D'
-                            bp_i       -= 1
-                            bp_j       -= 1
-                        bp_i = bp_j
-                        while bp_i < seq_len:
-                            if seq[bp_i] in "ACGT":
-                                break
-                            bp_i += 1
 
                 if DRB1_debug:
                     leftshift(seq, self.backbone[node.left:node.left + len(seq)])
