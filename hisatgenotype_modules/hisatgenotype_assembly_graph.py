@@ -647,6 +647,33 @@ def leftshift(seq, ref_seq):
                 break
             bp_i += 1
 
+def add_node_seq(node_seq, id, *, DRB1_debug, k, self):
+    nodes = [self.nodes[id]]
+    if id in self.other_nodes:
+        nodes += self.other_nodes[id]
+    for node_i in range(len(nodes)):
+        node = nodes[node_i]
+        s    = 0
+        seq  = []
+        while s < len(node.seq):
+            nt_dic = node.seq[s] # {'C': [1, '']}
+            nt     = get_major_nt(nt_dic)
+            if nt in "ACGTND":
+                seq.append(nt)
+            else:
+                assert len(nt) == 2 \
+                           and nt[0] == 'I' \
+                           and nt[1] in "ACGT"
+            s += 1
+
+        if len(seq) < k:
+            continue
+
+
+        if DRB1_debug:
+            leftshift(seq, self.backbone[node.left:node.left + len(seq)])
+        node_seq["%s.%d" % (id, node_i)] = seq
+
 class Graph:
     def __init__(self,
                  backbone,
@@ -756,36 +783,10 @@ class Graph:
         k          = 60 # k-mer
         DRB1_debug = False
         node_seq   = {}
-        def add_node_seq(node_seq, id):
-            nodes = [self.nodes[id]]
-            if id in self.other_nodes:
-                nodes += self.other_nodes[id]
-            for node_i in range(len(nodes)):
-                node = nodes[node_i]
-                s    = 0 
-                seq  = []
-                while s < len(node.seq):
-                    nt_dic = node.seq[s] # {'C': [1, '']}
-                    nt     = get_major_nt(nt_dic)
-                    if nt in "ACGTND":
-                        seq.append(nt)
-                    else:
-                        assert len(nt) == 2 \
-                                   and nt[0] == 'I' \
-                                   and nt[1] in "ACGT"
-                    s += 1
-
-                if len(seq) < k:
-                    continue
-
-
-                if DRB1_debug:
-                    leftshift(seq, self.backbone[node.left:node.left + len(seq)])
-                node_seq["%s.%d" % (id, node_i)] = seq
             
         for id in self.nodes.keys():
             # Rough dictionary of node sequences indexed by node id
-            add_node_seq(node_seq, id) 
+            add_node_seq(node_seq, id, DRB1_debug=DRB1_debug, k=k, self=self)
             
         # AAA.1 => AAA, 1
 
@@ -1045,7 +1046,7 @@ class Graph:
 
             for id in ids_to_be_updated:
                 if id in self.nodes:
-                    add_node_seq(node_seq, id) # Update node sequences
+                    add_node_seq(node_seq, id, DRB1_debug=DRB1_debug, k=k, self=self) # Update node sequences
 
             if len(delete_ids) == 0:
                 if try_hard:

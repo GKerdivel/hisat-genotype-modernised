@@ -195,7 +195,7 @@ class NinthHelperRefactorContractTests(unittest.TestCase):
 
     def owner_node(self):
 
-        _, method = self.root_method()
+        tree, method = self.root_method()
 
         owner_name = SPEC[
             "historical_definition"
@@ -211,7 +211,7 @@ class NinthHelperRefactorContractTests(unittest.TestCase):
             return method, method
 
 
-        matches = [
+        nested_matches = [
             node
             for node in ast.walk(method)
             if (
@@ -222,13 +222,44 @@ class NinthHelperRefactorContractTests(unittest.TestCase):
         ]
 
 
+        if len(nested_matches) == 1:
+
+            return (
+                method,
+                nested_matches[0],
+            )
+
+
+        # Si l'owner historique a lui-même été extrait
+        # ultérieurement, il doit avoir totalement disparu
+        # de guided_DeBruijn avant d'être accepté au niveau
+        # module.
         self.assertEqual(
-            len(matches),
+            len(nested_matches),
+            0,
+        )
+
+
+        module_matches = [
+            node
+            for node in tree.body
+            if (
+                isinstance(node, ast.FunctionDef)
+                and node.name == owner_name
+            )
+        ]
+
+
+        self.assertEqual(
+            len(module_matches),
             1,
         )
 
 
-        return method, matches[0]
+        return (
+            method,
+            module_matches[0],
+        )
 
 
     def module_helper_node(self):
@@ -263,9 +294,14 @@ class NinthHelperRefactorContractTests(unittest.TestCase):
             self.owner_node()
         )
 
+
+        # Le parent map doit suivre l'owner lui-même :
+        # il peut être encore nested ou avoir été extrait
+        # au niveau module.
         parents = self.parents(
-            method
+            owner
         )
+
 
         calls = [
             node
@@ -281,6 +317,7 @@ class NinthHelperRefactorContractTests(unittest.TestCase):
             )
         ]
 
+
         calls.sort(
             key=lambda node: (
                 node.lineno,
@@ -289,6 +326,7 @@ class NinthHelperRefactorContractTests(unittest.TestCase):
                 node.end_col_offset,
             )
         )
+
 
         return (
             method,
