@@ -164,29 +164,74 @@ class LeafHelperRefactorContractTests(unittest.TestCase):
 
     def historical_owner_node(self):
 
-        _, method = self.root_method()
+        tree, method = self.root_method()
 
-        matches = [
+        owner_name = SPEC[
+            "historical_definition"
+        ][
+            "lexical_owner"
+        ]
+
+
+        # Cas où l'owner historique est directement
+        # guided_DeBruijn lui-même.
+        if owner_name == SPEC[
+            "root_method"
+        ]:
+
+            return method, method
+
+
+        # Etat historique :
+        # l'owner est encore imbriqué dans guided_DeBruijn.
+        nested_matches = [
             node
             for node in ast.walk(method)
             if (
                 isinstance(node, ast.FunctionDef)
                 and node is not method
-                and node.name
-                == SPEC[
-                    "historical_definition"
-                ][
-                    "lexical_owner"
-                ]
+                and node.name == owner_name
             )
         ]
 
+
+        if len(nested_matches) == 1:
+
+            return (
+                method,
+                nested_matches[0],
+            )
+
+
+        # S'il n'est plus nested, il doit avoir
+        # complètement disparu du root avant que
+        # nous acceptions un owner module-level.
         self.assertEqual(
-            len(matches),
+            len(nested_matches),
+            0,
+        )
+
+
+        module_matches = [
+            node
+            for node in tree.body
+            if (
+                isinstance(node, ast.FunctionDef)
+                and node.name == owner_name
+            )
+        ]
+
+
+        self.assertEqual(
+            len(module_matches),
             1,
         )
 
-        return method, matches[0]
+
+        return (
+            method,
+            module_matches[0],
+        )
 
 
     def module_helper_node(self):
@@ -221,9 +266,18 @@ class LeafHelperRefactorContractTests(unittest.TestCase):
             self.historical_owner_node()
         )
 
+
+        # Important :
+        # la parent map doit être construite à partir
+        # de l'owner lui-même.
+        #
+        # Cela fonctionne aussi bien lorsque
+        # annotate_contig est nested que lorsqu'il
+        # est devenu module-level.
         parents = self.parents(
-            method
+            owner
         )
+
 
         calls = [
             node
@@ -239,6 +293,7 @@ class LeafHelperRefactorContractTests(unittest.TestCase):
             )
         ]
 
+
         calls.sort(
             key=lambda node: (
                 node.lineno,
@@ -247,6 +302,7 @@ class LeafHelperRefactorContractTests(unittest.TestCase):
                 node.end_col_offset,
             )
         )
+
 
         return (
             method,

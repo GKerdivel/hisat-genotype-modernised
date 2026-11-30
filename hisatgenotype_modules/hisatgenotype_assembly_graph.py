@@ -674,6 +674,109 @@ def add_node_seq(node_seq, id, *, DRB1_debug, k, self):
             leftshift(seq, self.backbone[node.left:node.left + len(seq)])
         node_seq["%s.%d" % (id, node_i)] = seq
 
+def annotate_contig(viterbi = False, *, equiv_list, num_to_id, self):
+    # Phasing Algorithm based on graph coloring and the principles behind viturbi algorithm
+    if viterbi:
+
+        # TODO: Work in progress building maximixing path
+        alleles = list(self.predicted_allele_nodes.keys())
+        vitres  = {'key' : [], 'value' : [], 'path' : []}
+        anodes  = [None, None]
+        # For all allele pairs ...
+        for i in range(len(alleles)):
+            anodes[0] = self.predicted_allele_nodes[alleles[i]]
+            for j in range(i,len(alleles)):
+                vitres['key'].append([alleles[i], alleles[j]])
+                anodes[1] = self.predicted_allele_nodes[alleles[j]]
+                trellis   = []
+                states    = []
+
+                # ... go through length of all
+                # contigs across allele ...
+                node_IDs = []
+                for k in range(len(equiv_list)):
+                    classes = equiv_list[k]
+                    mx = []
+                    node_IDs.append([])
+
+                    # ... and for each contig at a position ...
+                    for l in range(len(classes)):
+                        mx.append([])
+                        num_id    = sorted(list(classes[l][1]))[0]
+                        node_id   = "(%d-%d)%s" \
+                                        % (k, l, num_to_id[num_id])
+                        node      = self.nodes2[node_id]
+                        node_vars = node.get_var_ids()
+                        node_IDs[-1].append(node_id)
+                        # ... compair the contig to the allele region the contig aligns to
+                        for m in range(len(anodes)):
+                            allele_vars = anodes[m].get_var_ids(
+                                            node.left,
+                                            node.right
+                                          )
+                            mx[-1].append(jaccard(node_vars,
+                                                  allele_vars))
+
+                    # The add the comparison to a trellis graph
+                    assert mx
+                    if len(mx) > 1:
+                        state = [[0,1],[1,0]]
+                        mx[1] = mx[1][::-1]
+                        # Find best value for pair
+                        mx    = [sum(k) for k in zip(*mx)]
+                    else:
+                        state = [[0,0], [0,0]]
+                        mx = mx[0]
+                    states.append(state)
+                    trellis.append(mx)
+
+                score, path = viterbi_path(trellis, states)
+                vitres['path'].append(path)
+                vitres['value'].append(score)
+
+        if SANITY_CHECK:
+            print(vitres)
+        ix = max(range(len(vitres['value'])),
+                 key=vitres['value'].__getitem__)
+        best_alleles = vitres['key'][ix]
+        best_path    = vitres['path'][ix]
+        best_score   = vitres['value'][ix]
+
+        assert len(best_path) == len(equiv_list)
+        for i in range(len(equiv_list)):
+            classes = equiv_list[i]
+            for j in range(len(best_path[i])):
+                if best_alleles[j] not in classes[best_path[i][j]][3]:
+                    classes[best_path[i][j]][3].add(best_alleles[j])
+
+        return [best_alleles, best_score]
+
+    # Alternative phasing algorithm
+    else:
+        for i in range(len(equiv_list)):
+            classes = equiv_list[i]
+            for j in range(len(classes)):
+                num_ids     = sorted(list(classes[j][1]))
+                node_id     = "(%d-%d)%s" \
+                                 % (i, j, num_to_id[num_ids[0]])
+                node        = self.nodes2[node_id]
+                node_vars   = node.get_var_ids()
+                max_alleles = set()
+                max_common  = -sys.maxsize
+                for anode in self.predicted_allele_nodes.values():
+                    allele_vars = anode.get_var_ids(node.left,
+                                                    node.right)
+                    tmp_common = len(set(node_vars) \
+                                        & set(allele_vars)) \
+                                    - len(set(node_vars) \
+                                        | set(allele_vars))
+                    if tmp_common > max_common:
+                        max_common  = tmp_common
+                        max_alleles = set([anode.id])
+                    elif tmp_common == max_common:
+                        max_alleles.add(anode.id)
+                classes[j][3] = max_alleles
+
 class Graph:
     def __init__(self,
                  backbone,
@@ -1231,111 +1334,9 @@ class Graph:
                     print("\n", file=sys.stderr)
 
             # Collapse nodes to reference (annotation)
-            def annotate_contig(viterbi = False):
-                # Phasing Algorithm based on graph coloring and the principles behind viturbi algorithm
-                if viterbi:
-
-                    # TODO: Work in progress building maximixing path
-                    alleles = list(self.predicted_allele_nodes.keys())
-                    vitres  = {'key' : [], 'value' : [], 'path' : []}
-                    anodes  = [None, None]
-                    # For all allele pairs ...
-                    for i in range(len(alleles)):
-                        anodes[0] = self.predicted_allele_nodes[alleles[i]]
-                        for j in range(i,len(alleles)):
-                            vitres['key'].append([alleles[i], alleles[j]])                            
-                            anodes[1] = self.predicted_allele_nodes[alleles[j]]
-                            trellis   = [] 
-                            states    = []
-
-                            # ... go through length of all 
-                            # contigs across allele ...
-                            node_IDs = []
-                            for k in range(len(equiv_list)):
-                                classes = equiv_list[k]
-                                mx = []
-                                node_IDs.append([])
-
-                                # ... and for each contig at a position ...
-                                for l in range(len(classes)):
-                                    mx.append([])
-                                    num_id    = sorted(list(classes[l][1]))[0]
-                                    node_id   = "(%d-%d)%s" \
-                                                    % (k, l, num_to_id[num_id])
-                                    node      = self.nodes2[node_id]
-                                    node_vars = node.get_var_ids()
-                                    node_IDs[-1].append(node_id)
-                                    # ... compair the contig to the allele region the contig aligns to
-                                    for m in range(len(anodes)):
-                                        allele_vars = anodes[m].get_var_ids(
-                                                        node.left, 
-                                                        node.right
-                                                      )
-                                        mx[-1].append(jaccard(node_vars, 
-                                                              allele_vars))
-
-                                # The add the comparison to a trellis graph
-                                assert mx
-                                if len(mx) > 1:
-                                    state = [[0,1],[1,0]]
-                                    mx[1] = mx[1][::-1]
-                                    # Find best value for pair
-                                    mx    = [sum(k) for k in zip(*mx)]
-                                else:
-                                    state = [[0,0], [0,0]]
-                                    mx = mx[0]
-                                states.append(state)
-                                trellis.append(mx)
-
-                            score, path = viterbi_path(trellis, states)
-                            vitres['path'].append(path)
-                            vitres['value'].append(score)
-
-                    if SANITY_CHECK:
-                        print(vitres)
-                    ix = max(range(len(vitres['value'])), 
-                             key=vitres['value'].__getitem__)
-                    best_alleles = vitres['key'][ix]
-                    best_path    = vitres['path'][ix]
-                    best_score   = vitres['value'][ix]
-
-                    assert len(best_path) == len(equiv_list)
-                    for i in range(len(equiv_list)):
-                        classes = equiv_list[i]
-                        for j in range(len(best_path[i])):
-                            if best_alleles[j] not in classes[best_path[i][j]][3]:
-                                classes[best_path[i][j]][3].add(best_alleles[j])
-
-                    return [best_alleles, best_score]
-
-                # Alternative phasing algorithm
-                else:
-                    for i in range(len(equiv_list)):
-                        classes = equiv_list[i]
-                        for j in range(len(classes)):
-                            num_ids     = sorted(list(classes[j][1]))
-                            node_id     = "(%d-%d)%s" \
-                                             % (i, j, num_to_id[num_ids[0]])
-                            node        = self.nodes2[node_id]
-                            node_vars   = node.get_var_ids()
-                            max_alleles = set() 
-                            max_common  = -sys.maxsize
-                            for anode in self.predicted_allele_nodes.values():
-                                allele_vars = anode.get_var_ids(node.left, 
-                                                                node.right)
-                                tmp_common = len(set(node_vars) \
-                                                    & set(allele_vars)) \
-                                                - len(set(node_vars) \
-                                                    | set(allele_vars))
-                                if tmp_common > max_common:
-                                    max_common  = tmp_common
-                                    max_alleles = set([anode.id])
-                                elif tmp_common == max_common:
-                                    max_alleles.add(anode.id)
-                            classes[j][3] = max_alleles
 
             if known_alleles:
-                v_coloring = annotate_contig(True) # Use Viturbi coloring
+                v_coloring = annotate_contig(True, equiv_list=equiv_list, num_to_id=num_to_id, self=self) # Use Viturbi coloring
 
             # Identify identical stretches of nodes to merge
             best_common_mat = []
