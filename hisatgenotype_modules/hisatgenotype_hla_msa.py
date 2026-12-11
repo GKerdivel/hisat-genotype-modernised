@@ -23,11 +23,6 @@ from pathlib import Path
 import re
 
 
-_ALLELE_RE = re.compile(
-    r"^(?:HLA-)?[A-Z0-9]+\*[0-9:]+[A-Z]?$"
-)
-
-
 def _normalize_allele(value):
     value = value.rstrip(".,;")
 
@@ -68,6 +63,9 @@ def parse_hla_dat_exons(dat_path):
     """
 
     dat_path = Path(dat_path)
+    allele_re = re.compile(
+        r"^(?:HLA-)?[A-Z0-9]+\*[0-9:]+[A-Z]?$"
+    )
 
     annotations = {}
 
@@ -93,7 +91,7 @@ def parse_hla_dat_exons(dat_path):
                 fields[1]
             )
 
-            if _ALLELE_RE.fullmatch(
+            if allele_re.fullmatch(
                 candidate
             ):
 
