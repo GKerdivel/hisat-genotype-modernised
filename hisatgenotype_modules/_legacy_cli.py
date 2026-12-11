@@ -566,7 +566,15 @@ def typing_process(args):
                     pool.close()
                     pool.join()
         else:
-            _, _, filename_base = typing_common.get_filename_match(read_fnames)
+            if single_run and paired:
+                for read_fname in read_fnames:
+                    if not os.path.isfile(read_fname):
+                        print(f"Error: read file not found: {read_fname}", file=sys.stderr)
+                        sys.exit(1)
+                # One job per base, using the explicit pair without a prefix lookup.
+                filename_base = [None]
+            else:
+                _, _, filename_base = typing_common.get_filename_match(read_fnames)
             for base in args.base_fname:
                 fq_fname_base[base] = filename_base
 
@@ -649,7 +657,9 @@ def typing_process(args):
             for fname in file_list:
                 entry = base # naming for log
 
-                if args.already_extract:
+                if fname is None:
+                    fasta_fname = read_fnames
+                elif args.already_extract:
                     fasta_fname = glob.glob("%s*" % (fname))
                 else:
                     fasta_fname = glob.glob("%s/%s*" % (args.out_dir, fname))
