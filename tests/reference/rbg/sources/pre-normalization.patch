@@ -1,0 +1,14 @@
+--- a/hisatgenotype_modules/hisatgenotype_typing_process.py
++++ b/hisatgenotype_modules/hisatgenotype_typing_process.py
+@@ -591,9 +591,8 @@
+                     gene_exon_counts[gene][num] += 1
+                 
+         for gene, exon_counts in gene_exon_counts.items():
+-            ordered_counts = [count for _, count in sorted(exon_counts.items())]
+-            gene_exon_counts[gene] = {i: count for i, count in enumerate(ordered_counts)}
+-            print("%s exon counts:" % gene, gene_exon_counts[gene], file=sys.stderr)
++            print("%s exon counts:" % gene, exon_counts, 
++                  file=sys.stderr)
+ 
+     itr             = 0
+     tmp_genes       = {}

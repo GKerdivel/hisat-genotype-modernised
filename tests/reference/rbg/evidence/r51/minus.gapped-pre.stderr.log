@@ -1,0 +1,9 @@
+RBG-SYN's reference allele is SYN*01:01 on '-' strand of chromosome chrSynthetic
+SYN exon counts: {1: 2, 2: 1}
+SYN: number of alleles is 2.
+Number of variants is 1.
+Traceback (most recent call last):
+  File "<stdin>", line 25, in <module>
+  File "/tmp/rbg-r51-minus.pVfrvWAf/pre/hisatgenotype_modules/hisatgenotype_typing_process.py", line 1134, in extract_vars
+    primary = gene_exon_counts[gene][exon_i] \
+KeyError: 1

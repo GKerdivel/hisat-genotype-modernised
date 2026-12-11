@@ -1,0 +1,5 @@
+TRIAL	CASE	STATUS	EXONS	STRAND	ERROR
+1	contiguous-post	0	0-59p,180-239	+	none
+1	gapped-post	0	0-59p,180-239	+	none
+2	contiguous-post	0	0-59p,180-239	+	none
+2	gapped-post	0	0-59p,180-239	+	none
