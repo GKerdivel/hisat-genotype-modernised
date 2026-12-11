@@ -31,6 +31,7 @@ import multiprocessing
 import json
 from ._settings import SANITY_CHECK
 from . import hisatgenotype_typing_common as typing_common
+from . import hisatgenotype_hla_msa as hla_msa
 from . import hisatgenotype_validation_check as validation_check
 from ._command_runner import spawn_command, check_process_returncode
 
@@ -270,28 +271,24 @@ def find_seq_len(seqs):
 """ Key for sorting Variants in POS-TYPE-INFO format """
 def key_varKey(x):
     type_ord = {"I" : 0, "M" : 1, "D" : 2}
-    nt_order = {"A" : 0, "C" : 1, "G" : 2, "T" : 3}
-    def pat2num(nt):
-        if len(nt) == 0:
-            return 0
-        num = len(nt_order) * pat2num(nt[:-1]) + nt_order[nt[-1]]
-        return num
 
     locus, type_, data = x.split("-")
     locus = int(locus)
     next_ = type_ord[type_]
+
+    # Keep sorting consistent with validate_variants():
+    # insertion/mismatch data are compared lexicographically,
+    # deletion lengths numerically.
     if type_ == "D":
         last_ = int(data)
     else:
-        if len(data) > 1:
-            last_ = pat2num(data)
-        else:
-            last_ = nt_order[data]
+        last_ = data
 
     return(locus, next_, last_)
 
 """ Key for sorting haplotypes in a String""" 
 def hapKey(x):
+    haplotype = x
     x = x.split('#')
     x_srt, _, _ = x[0].split('-')
     x_end, x_type, x_data = x[-1].split('-')
@@ -299,7 +296,11 @@ def hapKey(x):
     x_end = int(x_end)
     if x_type == 'D':
         x_end += (int(x_data) - 1)
-    return(x_srt, x_end)
+
+    # Deterministic tie-breaker for haplotypes sharing the same
+    # begin/end coordinates. validate_haplotype() only requires
+    # ordering by begin/end, so this does not change semantics.
+    return(x_srt, x_end, haplotype)
 
 """
 Main script to extract variants:
@@ -590,8 +591,9 @@ def extract_vars(base_fname,
                     gene_exon_counts[gene][num] += 1
                 
         for gene, exon_counts in gene_exon_counts.items():
-            print("%s exon counts:" % gene, exon_counts, 
-                  file=sys.stderr)
+            ordered_counts = [count for _, count in sorted(exon_counts.items())]
+            gene_exon_counts[gene] = {i: count for i, count in enumerate(ordered_counts)}
+            print("%s exon counts:" % gene, gene_exon_counts[gene], file=sys.stderr)
 
     itr             = 0
     tmp_genes       = {}
@@ -685,7 +687,104 @@ def extract_vars(base_fname,
         if not partial:
             seq_len = find_seq_len(seqs)
 
-        if partial and base_fname in spliced_gene:
+        if partial and base_fname == "hla":
+            partial_MSA_fname = "%s/%s/msf/%s_nuc.msf" % (
+                hisatgenotype_db,
+                base_fname.upper(),
+                gene,
+            )
+
+            if not os.path.exists(partial_MSA_fname):
+                print(
+                    "Warning: %s does not exist" % partial_MSA_fname,
+                    file=sys.stderr,
+                )
+                continue
+
+            partial_names, partial_seqs = typing_common.read_MSF_file(
+                partial_MSA_fname,
+                full_alleles,
+            )
+
+            partial_seq_len = find_seq_len(
+                partial_seqs
+            )
+
+            partial_backbone_seq, partial_backbone_freq = (
+                create_consensus_seq(
+                    partial_seqs,
+                    partial_seq_len,
+                    min_var_freq,
+                    False,
+                )
+            )
+
+            dat_fname = "%s/%s/%s.dat" % (
+                hisatgenotype_db,
+                base_fname.upper(),
+                base_fname,
+            )
+
+            exon_annotations = (
+                hla_msa.parse_hla_dat_exons(
+                    dat_fname
+                )
+            )
+
+            # If GEN sequences contain a left extension,
+            # shift hla.dat biological coordinates accordingly.
+            if left_ext_seq:
+                shift = len(left_ext_seq)
+                shifted_annotations = {}
+
+                for allele, allele_exons in exon_annotations.items():
+                    shifted_annotations[allele] = []
+
+                    for exon in allele_exons:
+                        shifted_exon = dict(exon)
+
+                        shifted_exon["left"] += shift
+                        shifted_exon["right"] += shift
+
+                        shifted_annotations[allele].append(
+                            shifted_exon
+                        )
+
+                exon_annotations = shifted_annotations
+
+            names, seqs, hybrid_metadata = (
+                hla_msa.build_hybrid_alignment(
+                    names,
+                    seqs,
+                    partial_names,
+                    partial_seqs,
+                    exon_annotations,
+                    ref_gene,
+                    backbone_seq,
+                    partial_backbone_seq,
+                )
+            )
+
+            # The hybrid MSA can contain additional columns.
+            seq_len = find_seq_len(
+                seqs
+            )
+
+            backbone_seq, backbone_freq = (
+                create_consensus_seq(
+                    seqs,
+                    seq_len,
+                    min_var_freq,
+                    remove_empty=True,
+                )
+            )
+
+            # create_consensus_seq(remove_empty=True) may remove
+            # alignment columns that are empty in every allele.
+            seq_len = find_seq_len(seqs)
+
+        # Legacy RBG partial/NUC path preserved
+        if partial and base_fname in spliced_gene and base_fname != "hla":
             partial_MSA_fname = "%s/%s/msf/%s_nuc.msf" % (hisatgenotype_db, 
                                                           base_fname.upper(), 
                                                           gene)

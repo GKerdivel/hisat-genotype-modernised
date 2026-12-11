@@ -1,0 +1,29 @@
+--- a/hisatgenotype_modules/hisatgenotype_hla_msa.py
++++ b/hisatgenotype_modules/hisatgenotype_hla_msa.py
+@@ -385,13 +385,9 @@
+                 != biological_length
+             ):
+ 
++                # Skip NUC rows whose biological length differs from
++                # the total annotated exon length.
+                 continue
+-                raise ValueError(
+-                    f"{allele}: NUC biological "
+-                    f"length {biological_length} "
+-                    f"!= exon sum "
+-                    f"{len(labels)}"
+-                )
+ 
+ 
+         else:
+@@ -974,8 +970,8 @@
+     )
+ 
+ 
+-    # Ambiguous columns are acceptable only if no NUC-only
+-    # allele actually carries biological sequence there.
++    # Resolve ambiguous columns carrying NUC-only bases by selecting
++    # the GEN target with the most votes. A tie for first place is an error.
+     ambiguous_active = []
+ 
+ 

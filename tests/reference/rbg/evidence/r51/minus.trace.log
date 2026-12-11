@@ -1,0 +1,5 @@
+trace before_reverse: strand=- exon_i=None counts={0: 2, 1: 1}
+trace at_primary: strand=- exon_i=0 counts={0: 1, 1: 2}
+trace at_primary: strand=- exon_i=0 counts={0: 1, 1: 2}
+trace at_primary: strand=- exon_i=1 counts={0: 1, 1: 2}
+trace at_primary: strand=- exon_i=1 counts={0: 1, 1: 2}

@@ -1,0 +1,8 @@
+DE   SYN*01:01
+FT   exon   1..60
+FT   /number="1"
+FT   exon   181..240
+FT   /number="2"
+DE   SYN*02:01
+FT   exon   1..60
+FT   /number="1"

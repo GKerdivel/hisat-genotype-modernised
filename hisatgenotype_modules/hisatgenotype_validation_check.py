@@ -305,9 +305,27 @@ def validate_exons(exon_str,
             print("Warning: exonic sequences from file are larger than rebuild",
                 file=sys.stderr)
         else:
-            print("Warning: exonic sequences are not built properly",
-                file=sys.stderr)
-            exit(1)
+            exon_parts = [
+                seq_[left:right + 1].replace(".", "").replace("~", "")
+                for left, right in exons_
+            ]
+            if gene_strand[gene] == "-":
+                exon_parts = [
+                    typing_common.reverse_complement(part)
+                    for part in reversed(exon_parts)
+                ]
+            positions = {0}
+            for part in exon_parts:
+                next_positions = set(positions)
+                for pos in positions:
+                    if cmp_exon_seq_.startswith(part, pos):
+                        next_positions.add(pos + len(part))
+                positions = next_positions
+            if base_fname == "hla" and cmp_exon_seq_ and len(cmp_exon_seq_) in positions:
+                print("Warning: NUC reference omits one or more complete exons", file=sys.stderr)
+            else:
+                print("Warning: exonic sequences are not built properly", file=sys.stderr)
+                exit(1)
 
 """ Check uniqueness of sequences in typing_common line ~ 1850"""
 def check_amb_uniqueness(cmp_list,

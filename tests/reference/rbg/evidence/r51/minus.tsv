@@ -1,0 +1,9 @@
+TRIAL	CASE	STATUS	EXONS	STRAND	ERROR
+1	contiguous-pre	0	0-59,180-239p	-	none
+1	contiguous-post	0	0-59,180-239p	-	none
+1	gapped-pre	1	NA	NA	KeyError: 1
+1	gapped-post	0	0-59,180-239p	-	none
+2	contiguous-pre	0	0-59,180-239p	-	none
+2	contiguous-post	0	0-59,180-239p	-	none
+2	gapped-pre	1	NA	NA	KeyError: 1
+2	gapped-post	0	0-59,180-239p	-	none
