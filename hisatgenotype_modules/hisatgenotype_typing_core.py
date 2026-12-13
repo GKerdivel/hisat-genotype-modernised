@@ -1901,15 +1901,27 @@ def typing(simulation,
 
                 exon_alleles = set()
                 exon_prob_sum = 0.0
+                singleton_exon_probs = {}
                 for prob_i in range(len(exon_prob)):
                     allele, prob = exon_prob[prob_i][:2]
                     if prob_i >= 10 and prob < 0.03:
                         break
                     if len(allele_rep_groups[allele]) <= 1:
+                        singleton_exon_probs[allele] = prob
                         continue
 
                     exon_prob_sum += prob
                     exon_alleles |= set(allele_rep_groups[allele])
+
+                # Add supported singletons to the existing genomic re-estimation.
+                if exon_alleles and singleton_exon_probs:
+                    genomic_candidates = {
+                        allele for cmpt in Gene_cmpt for allele in cmpt.split('-')
+                    }
+                    for allele, prob in singleton_exon_probs.items():
+                        if allele in genomic_candidates:
+                            exon_prob_sum += prob
+                            exon_alleles.add(allele)
 
                 # Incorporate full-length alleles, non-representative alleles
                 if len(exon_alleles) > 0:
