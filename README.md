@@ -6,6 +6,9 @@ estimation to type human genes. The [upstream HISAT-genotype website](https://da
 and the [HISAT2 website](https://daehwankimlab.github.io/hisat2/) describe the
 original tools.
 
+- [Genotyping user guide](docs/genotyping-guide.md)
+- [Updating an HLA database](docs/hla-database-update.md)
+
 ## Install the qualified wheel
 
 Download `hisat_genotype-1.3.3-py3-none-any.whl` from the [R7-SIMPLE release](https://github.com/GKerdivel/hisat-genotype-modernised/releases/tag/modernisation-r7-simple-v1.3.3).
